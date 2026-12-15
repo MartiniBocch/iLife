@@ -1,5 +1,4 @@
 package com.example.ilife;
-
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
@@ -28,11 +27,21 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 "log_date TEXT, " +
                 "cycle_phase TEXT)");
 
+        // Aika Create finances table with category and date columns
         db.execSQL("CREATE TABLE finances (" +
                 "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
                 "title TEXT, " +
                 "type TEXT, " +
-                "amount REAL)");
+                "category TEXT, " +
+                "amount REAL, " +
+                "date TEXT)");
+
+        db.execSQL("CREATE TABLE work_logs (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "date TEXT, " +
+                "hours REAL, " +
+                "hourly_rate REAL, " +
+                "notes TEXT)");
 
         seedSampleData(db);
     }
@@ -52,8 +61,18 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.insert("health_logs", null, health);
 
         // Sample Finances
-        insertFinanceRaw(db, "Part-time Allowance", "income", 1500.00);
-        insertFinanceRaw(db, "Groceries & Coffee", "expense", 240.50);
+        insertFinanceRaw(db, "Part-time Allowance", "income", "Allowance", 1500.00, today);
+        insertFinanceRaw(db, "Groceries & Coffee", "expense", "Food", 240.50, today);
+
+        // Sample Work Log
+        ContentValues work = new ContentValues();
+        work.put("date", today);
+        work.put("hours", 5);
+        work.put("hourly_rate", 12);
+        work.put("notes", "Cafe shift");
+        //to-do function to make the work log insert more readable and consistent with other inserts
+        db.insert("work_logs", null, work);
+    
     }
 
     private void insertTaskRaw(SQLiteDatabase db, String title, String dueDate, int completed) {
@@ -64,11 +83,13 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.insert("tasks", null, cv);
     }
 
-    private void insertFinanceRaw(SQLiteDatabase db, String title, String type, double amount) {
+    private void insertFinanceRaw(SQLiteDatabase db, String title, String type, String category, double amount, String date) {
         ContentValues cv = new ContentValues();
         cv.put("title", title);
         cv.put("type", type);
+        cv.put("category", category);
         cv.put("amount", amount);
+        cv.put("date", date);
         db.insert("finances", null, cv);
     }
 
@@ -77,6 +98,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.execSQL("DROP TABLE IF EXISTS tasks");
         db.execSQL("DROP TABLE IF EXISTS health_logs");
         db.execSQL("DROP TABLE IF EXISTS finances");
+        db.execSQL("DROP TABLE IF EXISTS work_logs");
         onCreate(db);
     }
 
@@ -124,4 +146,69 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         cursor.close();
         return income - expense;
     }
+    // @aika Dashboard Query 4: Returns [hours, earnings] for the last 7 days
+    public double[] getWeeklyWorkTotals(String sevenDaysAgo) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        double hours = 0;
+        double earnings = 0;
+        Cursor cursor = db.rawQuery("SELECT hours, hourly_rate FROM work_logs WHERE date >= ?", new String[]{sevenDaysAgo});
+        while (cursor.moveToNext()) {
+            hours += cursor.getDouble(0);
+            earnings += cursor.getDouble(0) * cursor.getDouble(1);
+        }
+        cursor.close();
+        return new double[]{hours, earnings};
+    }
+
+    // @aika finance methods 
+
+    public Cursor getAllFinances() {
+        return getReadableDatabase().rawQuery("SELECT * FROM finances ORDER BY date DESC, id DESC", null);
+    }
+
+    public void addFinance(String title, String type, String category, double amount, String date) {
+        insertFinanceRaw(getWritableDatabase(), title, type, category, amount, date);
+    }
+
+    public void updateFinance(int id, String title, String type, String category, double amount) {
+        ContentValues cv = new ContentValues();
+        cv.put("title", title);
+        cv.put("type", type);
+        cv.put("category", category);
+        cv.put("amount", amount);
+        getWritableDatabase().update("finances", cv, "id = ?", new String[]{String.valueOf(id)});
+    }
+
+    public void deleteFinance(int id) {
+        getWritableDatabase().delete("finances", "id = ?", new String[]{String.valueOf(id)});
+    }
+
+    // @aika work log methods 
+
+    public Cursor getAllWorkLogs() {
+        return getReadableDatabase().rawQuery("SELECT * FROM work_logs ORDER BY date DESC, id DESC", null);
+    }
+
+    public void addWorkLog(String date, double hours, double hourlyRate, String notes) {
+        ContentValues cv = new ContentValues();
+        cv.put("date", date);
+        cv.put("hours", hours);
+        cv.put("hourly_rate", hourlyRate);
+        cv.put("notes", notes);
+        getWritableDatabase().insert("work_logs", null, cv);
+    }
+
+    public void updateWorkLog(int id, String date, double hours, double hourlyRate, String notes) {
+        ContentValues cv = new ContentValues();
+        cv.put("date", date);
+        cv.put("hours", hours);
+        cv.put("hourly_rate", hourlyRate);
+        cv.put("notes", notes);
+        getWritableDatabase().update("work_logs", cv, "id = ?", new String[]{String.valueOf(id)});
+    }
+
+    public void deleteWorkLog(int id) {
+        getWritableDatabase().delete("work_logs", "id = ?", new String[]{String.valueOf(id)});
+    }
+
 }

@@ -18,7 +18,7 @@
             android:layout_height="?attr/actionBarSize"
             android:background="@color/slate_900"
             android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
-            app:titleTextColor="@color/white" />
+            app:text_color="@color/white" />
 
         <ScrollView
             android:layout_width="match_parent"
@@ -92,7 +92,7 @@
                                 android:layout_height="36dp"
                                 android:background="@color/sky_100"
                                 android:padding="8dp"
-                                android:src="@drawable/ic_tasks"
+                                android:src=""
                                 app:tint="@color/slate_900" />
 
                             <TextView
@@ -156,7 +156,7 @@
                                 android:layout_height="36dp"
                                 android:background="@color/sky_100"
                                 android:padding="8dp"
-                                android:src="@drawable/ic_cycle"
+                                android:src=""
                                 app:tint="@color/slate_900" />
 
                             <TextView
@@ -202,34 +202,21 @@
                     app:cardElevation="1dp"
                     app:strokeColor="@color/slate_200"
                     app:strokeWidth="1dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="18dp">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal"></LinearLayout>
-                    </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <com.google.android.material.card.MaterialCardView
+                <com.google.android.material.navigation.NavigationView
                     android:id="@+id/card_calendar"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="14dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    app:cardBackgroundColor="@color/white"
-                    app:cardCornerRadius="18dp"
-                    app:cardElevation="1dp"
-                    app:strokeColor="@color/slate_200"
-                    app:strokeWidth="1dp">
-                </com.google.android.material.card.MaterialCardView>
+                    android:layout_width="260dp"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="start"
+                    android:background="@color/slate_900"
+                    app:headerLayout="@layout/nav_header"
+                    app:itemIconTint="@color/sky_400"
+                    app:itemTextColor="@color/white"
+                    app:menu="@menu/drawer_menu">
+
+                </com.google.android.material.navigation.NavigationView>
+
                 <com.google.android.material.navigation.NavigationView
                     android:id="@+id/nav_view"
                     android:layout_width="260dp"
@@ -242,7 +229,7 @@
                     app:menu="@menu/drawer_menu">
 
                 </com.google.android.material.navigation.NavigationView>
-                </androidx.drawerlayout.widget.DrawerLayout>
             </LinearLayout>
         </ScrollView>
     </LinearLayout>
+</androidx.drawerlayout.widget.DrawerLayout>
