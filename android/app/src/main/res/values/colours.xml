@@ -12,4 +12,8 @@
     <!-- Aika finance colours-->
     <color name="green_700">#15803D</color>
     <color name="red_600">#DC2626</color>
+
+    <color name="colorPrimary">#0F172A</color>
+    <color name="colorPrimaryDark">#020617</color>
+    <color name="colorAccent">#38BDF8</color>
 </resources>

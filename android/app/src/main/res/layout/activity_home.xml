@@ -92,7 +92,6 @@
                                 android:layout_height="36dp"
                                 android:background="@color/sky_100"
                                 android:padding="8dp"
-                                android:src=""
                                 app:tint="@color/slate_900" />
 
                             <TextView
@@ -156,7 +155,6 @@
                                 android:layout_height="36dp"
                                 android:background="@color/sky_100"
                                 android:padding="8dp"
-                                android:src=""
                                 app:tint="@color/slate_900" />
 
                             <TextView
@@ -202,6 +200,46 @@
                     app:cardElevation="1dp"
                     app:strokeColor="@color/slate_200"
                     app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="18dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:background="@color/sky_100"
+                                android:padding="8dp"
+                                app:tint="@color/slate_900" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="12dp"
+                                android:text="Cycle Phase"
+                                android:textColor="@color/slate_900"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                            <TextView
+                                    android:id="@+id/tv_balance_value"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="12dp"
+                                    android:text="$0.00"
+                                    android:textColor="@color/slate_900"
+                                    android:textSize="26sp"
+                                    android:textStyle="bold" />
+                    </LinearLayout>
+
                 </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.navigation.NavigationView
