@@ -10,7 +10,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical">
-    </LinearLayout>
+
 
         <androidx.appcompat.widget.Toolbar
             android:id="@+id/toolbar"
@@ -23,13 +23,13 @@
         <ScrollView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:padding="20dp"></ScrollView>
+            android:padding="20dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
-            </LinearLayout>
+
 
                 <!-- Header Section -->
                 <TextView
@@ -207,13 +207,14 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="18dp"></LinearLayout>
+                        android:padding="18dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:gravity="center_vertical"
-                            android:orientation="horizontal">
+                            android:orientation="horizontal"></LinearLayout>
+                    </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.card.MaterialCardView
@@ -241,4 +242,7 @@
                     app:menu="@menu/drawer_menu">
 
                 </com.google.android.material.navigation.NavigationView>
-            </androidx.drawerlayout.widget.DrawerLayout>
+                </androidx.drawerlayout.widget.DrawerLayout>
+            </LinearLayout>
+        </ScrollView>
+    </LinearLayout>
