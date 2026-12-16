@@ -14,7 +14,7 @@ import com.google.android.material.navigation.NavigationView;
 public abstract class BaseDrawerActivity extends AppCompatActivity {
 
     protected DrawerLayout drawerLayout;
-    private static final String TAG = "iLifeLifecycle";
+    private static final String TAG = "iLifecycle";
 
     protected void setupDrawer(Toolbar toolbar, int activeMenuId) {
         setSupportActionBar(toolbar);

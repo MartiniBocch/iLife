@@ -6,4 +6,7 @@
     <string name="custom_url_scheme">com.example.ilife</string>
     <string name="navigation_drawer_open">Open navigation drawer</string>
     <string name="navigation_drawer_close">Close navigation drawer</string>
+    <string name="monday_december_14">MONDAY, DECEMBER 14</string>
+    <string name="good_morning_beautiful">Good morning, beautiful.</string>
+    <string name="here_s_your_at_a_glance_view_of_tasks_finances_and_wellbeing">Here\'s your at-a-glance view of tasks, finances, and wellbeing.</string>
 </resources>
