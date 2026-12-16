@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="How are you feeling today?"
+        android:textColor="@color/slate_900"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <Spinner
+        android:id="@+id/spinner_mood"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="14dp" />
+
+    <TextView
+        android:id="@+id/tv_sleep_slider_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Sleep Duration: 7.0 hours"
+        android:textColor="@color/slate_900"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <SeekBar
+        android:id="@+id/seekbar_sleep"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="14dp"
+        android:max="24"
+        android:progress="14" />
+
+    <TextView
+        android:id="@+id/tv_water_slider_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Water Intake: 4 glasses"
+        android:textColor="@color/slate_900"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <SeekBar
+        android:id="@+id/seekbar_water"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="14dp"
+        android:max="12"
+        android:progress="4" />
+
+    <EditText
+        android:id="@+id/et_checkin_note"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Optional quick note about your day..."
+        android:inputType="textCapSentences|textMultiLine"
+        android:minLines="2"
+        android:textColor="@color/slate_900"
+        android:textSize="14sp" />
+</LinearLayout>

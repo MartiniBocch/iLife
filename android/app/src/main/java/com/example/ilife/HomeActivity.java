@@ -36,6 +36,34 @@ public class HomeActivity extends BaseDrawerActivity {
           //  cardFinances.setOnClickListener(v ->
             //        startActivity(new Intent(this, FinancesActivity.class)));
         //}
+
+        MaterialCardView cardWellness = findViewById(R.id.card_wellness);
+        if (cardWellness != null) {
+            cardWellness.setOnClickListener(v ->
+                    startActivity(new Intent(HomeActivity.this, WellnessActivity.class)));
+        }
+
+        TextView tvWellnessSummary = findViewById(R.id.tv_home_wellness_summary);
+        TextView tvOverloadBadge = findViewById(R.id.tv_home_overload_badge);
+        if (tvWellnessSummary != null && tvOverloadBadge != null) {
+            DatabaseHelper.WellnessLog today = dbHelper.getTodayWellnessLog();
+            if (today != null) {
+                tvWellnessSummary.setText(String.format(java.util.Locale.getDefault(),
+                        "Mood: %s  •  Sleep: %.1fh  •  Water: %d glasses",
+                        today.mood, today.sleepHours, today.waterGlasses));
+            } else {
+                tvWellnessSummary.setText("No check-in logged today — tap to check in");
+            }
+
+            OverloadDetector.OverloadStatus status = OverloadDetector.evaluate(dbHelper);
+            if (status.isOverloaded) {
+                tvOverloadBadge.setText("Overload Alert");
+                tvOverloadBadge.setTextColor(getColor(R.color.red_600));
+            } else {
+                tvOverloadBadge.setText("Balanced");
+                tvOverloadBadge.setTextColor(getColor(R.color.green_700));
+            }
+        }
     }
 
     @Override

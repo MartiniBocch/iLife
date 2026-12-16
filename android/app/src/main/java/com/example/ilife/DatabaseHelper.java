@@ -1,14 +1,39 @@
 package com.example.ilife;
+
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "iLife.db";
-    private static final int DATABASE_VERSION = 1;
+    private static final int DATABASE_VERSION = 3;
+
+    public static class WellnessLog {
+        public final int id;
+        public final String date;
+        public final String mood;
+        public final float sleepHours;
+        public final int waterGlasses;
+        public final String diaryNote;
+
+        public WellnessLog(int id, String date, String mood, float sleepHours, int waterGlasses, String diaryNote) {
+            this.id = id;
+            this.date = date;
+            this.mood = mood;
+            this.sleepHours = sleepHours;
+            this.waterGlasses = waterGlasses;
+            this.diaryNote = diaryNote;
+        }
+    }
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -27,7 +52,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 "log_date TEXT, " +
                 "cycle_phase TEXT)");
 
-        // Aika Create finances table with category and date columns
         db.execSQL("CREATE TABLE finances (" +
                 "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
                 "title TEXT, " +
@@ -43,36 +67,51 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 "hourly_rate REAL, " +
                 "notes TEXT)");
 
+        db.execSQL("CREATE TABLE wellness_logs (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "date TEXT UNIQUE, " +
+                "mood TEXT, " +
+                "sleep_hours REAL, " +
+                "water_ml INTEGER, " +
+                "diary TEXT)");
+
         seedSampleData(db);
     }
 
     private void seedSampleData(SQLiteDatabase db) {
-        String today = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault())
-                .format(new java.util.Date());
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
+        String today = sdf.format(new Date());
 
-        // Sample Tasks for today
         insertTaskRaw(db, "Complete ITS62204 Android Wireframes", today, 1);
         insertTaskRaw(db, "Review SQLite CRUD implementation", today, 0);
+        insertTaskRaw(db, "Prepare formal test plan and screenshots", today, 0);
 
-        // Sample Health Log
         ContentValues health = new ContentValues();
         health.put("log_date", today);
         health.put("cycle_phase", "Follicular");
         db.insert("health_logs", null, health);
 
-        // Sample Finances
         insertFinanceRaw(db, "Part-time Allowance", "income", "Allowance", 1500.00, today);
         insertFinanceRaw(db, "Groceries & Coffee", "expense", "Food", 240.50, today);
 
-        // Sample Work Log
         ContentValues work = new ContentValues();
         work.put("date", today);
         work.put("hours", 5);
         work.put("hourly_rate", 12);
         work.put("notes", "Cafe shift");
-        //to-do function to make the work log insert more readable and consistent with other inserts
         db.insert("work_logs", null, work);
-    
+
+        Calendar cal = Calendar.getInstance();
+        cal.add(Calendar.DAY_OF_YEAR, -1);
+        insertWellnessRaw(db, sdf.format(cal.getTime()), "Tired", 5.0, 1200, "Late night coding session.");
+
+        cal.add(Calendar.DAY_OF_YEAR, -1);
+        insertWellnessRaw(db, sdf.format(cal.getTime()), "Stressed", 5.5, 1000, "Assignment deadline approaching.");
+
+        cal.add(Calendar.DAY_OF_YEAR, -1);
+        insertWellnessRaw(db, sdf.format(cal.getTime()), "Neutral", 4.5, 1500, "Could not sleep well.");
+
+        insertWellnessRaw(db, today, "Calm", 7.5, 1800, "Feeling productive after a good rest.");
     }
 
     private void insertTaskRaw(SQLiteDatabase db, String title, String dueDate, int completed) {
@@ -93,16 +132,26 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.insert("finances", null, cv);
     }
 
+    private void insertWellnessRaw(SQLiteDatabase db, String date, String mood, double sleepHours, int waterMl, String diary) {
+        ContentValues cv = new ContentValues();
+        cv.put("date", date);
+        cv.put("mood", mood);
+        cv.put("sleep_hours", sleepHours);
+        cv.put("water_ml", waterMl);
+        cv.put("diary", diary);
+        db.insertWithOnConflict("wellness_logs", null, cv, SQLiteDatabase.CONFLICT_REPLACE);
+    }
+
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         db.execSQL("DROP TABLE IF EXISTS tasks");
         db.execSQL("DROP TABLE IF EXISTS health_logs");
         db.execSQL("DROP TABLE IF EXISTS finances");
         db.execSQL("DROP TABLE IF EXISTS work_logs");
+        db.execSQL("DROP TABLE IF EXISTS wellness_logs");
         onCreate(db);
     }
 
-    // Dashboard Query 1: Returns [completedCount, totalTodayCount]
     public int[] getTodayTaskStats(String todayDate) {
         SQLiteDatabase db = this.getReadableDatabase();
         int total = 0;
@@ -116,7 +165,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return new int[]{completed, total};
     }
 
-    // Dashboard Query 2: Returns today's cyclePhase or "Log today"
     public String getTodayCyclePhase(String todayDate) {
         SQLiteDatabase db = this.getReadableDatabase();
         String phase = "Log today";
@@ -131,7 +179,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return phase;
     }
 
-    // Dashboard Query 3: Returns (incomeTotal - expenseTotal)
     public double getCurrentBalance() {
         SQLiteDatabase db = this.getReadableDatabase();
         double income = 0;
@@ -146,7 +193,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         cursor.close();
         return income - expense;
     }
-    // @aika Dashboard Query 4: Returns [hours, earnings] for the last 7 days
+
     public double[] getWeeklyWorkTotals(String sevenDaysAgo) {
         SQLiteDatabase db = this.getReadableDatabase();
         double hours = 0;
@@ -159,8 +206,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         cursor.close();
         return new double[]{hours, earnings};
     }
-
-    // @aika finance methods 
 
     public Cursor getAllFinances() {
         return getReadableDatabase().rawQuery("SELECT * FROM finances ORDER BY date DESC, id DESC", null);
@@ -182,8 +227,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public void deleteFinance(int id) {
         getWritableDatabase().delete("finances", "id = ?", new String[]{String.valueOf(id)});
     }
-
-    // @aika work log methods 
 
     public Cursor getAllWorkLogs() {
         return getReadableDatabase().rawQuery("SELECT * FROM work_logs ORDER BY date DESC, id DESC", null);
@@ -211,4 +254,101 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         getWritableDatabase().delete("work_logs", "id = ?", new String[]{String.valueOf(id)});
     }
 
+    public void upsertWellnessLog(String date, String mood, double sleepHours, int waterMl, String diary) {
+        insertWellnessRaw(getWritableDatabase(), date, mood, sleepHours, waterMl, diary);
+    }
+
+    public void saveOrUpdateWellnessLog(String date, String mood, float sleepHours, int waterGlasses, String diaryNote) {
+        insertWellnessRaw(getWritableDatabase(), date, mood, sleepHours, waterGlasses * 250, diaryNote);
+    }
+
+    public WellnessLog getTodayWellnessLog() {
+        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
+        Cursor cursor = getWellnessByDate(today);
+        WellnessLog log = null;
+        if (cursor.moveToFirst()) {
+            log = new WellnessLog(
+                    cursor.getInt(0),
+                    cursor.getString(1),
+                    cursor.getString(2),
+                    cursor.getFloat(3),
+                    Math.round(cursor.getInt(4) / 250f),
+                    cursor.getString(5)
+            );
+        }
+        cursor.close();
+        return log;
+    }
+
+    public List<WellnessLog> getRecentWellnessLogs(int limit) {
+        List<WellnessLog> list = new ArrayList<>();
+        Cursor cursor = getReadableDatabase().rawQuery(
+                "SELECT id, date, mood, sleep_hours, water_ml, diary FROM wellness_logs ORDER BY date DESC LIMIT ?",
+                new String[]{String.valueOf(limit)});
+        while (cursor.moveToNext()) {
+            list.add(new WellnessLog(
+                    cursor.getInt(0),
+                    cursor.getString(1),
+                    cursor.getString(2),
+                    cursor.getFloat(3),
+                    Math.round(cursor.getInt(4) / 250f),
+                    cursor.getString(5)
+            ));
+        }
+        cursor.close();
+        return list;
+    }
+
+    public int getPendingTaskCount() {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.rawQuery("SELECT COUNT(*) FROM tasks WHERE completed = 0", null);
+        int count = 0;
+        if (cursor.moveToFirst()) {
+            count = cursor.getInt(0);
+        }
+        cursor.close();
+        return count;
+    }
+
+    public Cursor getWellnessByDate(String date) {
+        return getReadableDatabase().rawQuery(
+                "SELECT id, date, mood, sleep_hours, water_ml, diary FROM wellness_logs WHERE date = ? LIMIT 1",
+                new String[]{date});
+    }
+
+    public Cursor getAllWellnessLogs() {
+        return getReadableDatabase().rawQuery(
+                "SELECT id, date, mood, sleep_hours, water_ml, diary FROM wellness_logs ORDER BY date DESC",
+                null);
+    }
+
+    public void deleteWellnessLog(int id) {
+        getWritableDatabase().delete("wellness_logs", "id = ?", new String[]{String.valueOf(id)});
+    }
+
+    public int getLowSleepDaysCount(String sevenDaysAgoDate, double thresholdHours) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.rawQuery(
+                "SELECT COUNT(*) FROM wellness_logs WHERE date >= ? AND sleep_hours < ?",
+                new String[]{sevenDaysAgoDate, String.valueOf(thresholdHours)});
+        int count = 0;
+        if (cursor.moveToFirst()) {
+            count = cursor.getInt(0);
+        }
+        cursor.close();
+        return count;
+    }
+
+    public int getUpcomingUncompletedTasksCount(String todayDate) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.rawQuery(
+                "SELECT COUNT(*) FROM tasks WHERE completed = 0 AND due_date >= ?",
+                new String[]{todayDate});
+        int count = 0;
+        if (cursor.moveToFirst()) {
+            count = cursor.getInt(0);
+        }
+        cursor.close();
+        return count;
+    }
 }

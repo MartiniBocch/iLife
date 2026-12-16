@@ -27,9 +27,14 @@
             android:name=".FinancesActivity"
             android:theme="@style/AppTheme.NoActionBarLaunch"
             android:exported="false" />
-        
-            <activity
+
+        <activity
             android:name=".CalendarActivity"
+            android:theme="@style/AppTheme.NoActionBarLaunch"
+            android:exported="false" />
+
+        <activity
+            android:name=".WellnessActivity"
             android:theme="@style/AppTheme.NoActionBarLaunch"
             android:exported="false" />
 
