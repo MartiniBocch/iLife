@@ -29,13 +29,13 @@ public class HomeActivity extends BaseDrawerActivity {
         tvDateLabel = findViewById(R.id.tv_date_label);
         //tvTasksValue = findViewById(R.id.tv_tasks_value);
         //tvCycleValue = findViewById(R.id.tv_cycle_value);
-        tvBalanceValue = findViewById(R.id.tv_balance_value);
+        //tvBalanceValue = findViewById(R.id.tv_balance_value);
 
-        MaterialCardView cardFinances = findViewById(R.id.card_finances);
-        if (cardFinances != null) {
-            cardFinances.setOnClickListener(v ->
-                    startActivity(new Intent(this, FinancesActivity.class)));
-        }
+        //MaterialCardView cardFinances = findViewById(R.id.card_finances);
+        //if (cardFinances != null) {
+          //  cardFinances.setOnClickListener(v ->
+            //        startActivity(new Intent(this, FinancesActivity.class)));
+        //}
     }
 
     @Override
