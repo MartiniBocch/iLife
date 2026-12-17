@@ -49,7 +49,6 @@ public class HomeActivity extends BaseDrawerActivity {
         dbHelper = new DatabaseHelper(this);
 
         tvDateLabel = findViewById(R.id.tv_date_label);
-        //tvTasksValue = findViewById(R.id.tv_tasks_value);
         
         //Card to-do 1
         cardTodo1 = findViewById(R.id.card_todo_1);
@@ -134,13 +133,13 @@ public class HomeActivity extends BaseDrawerActivity {
             calendarHelper.refreshData();
 }
 
-        if (tvBalanceValue != null) {
-            double balance = dbHelper.getCurrentBalance();
-            NumberFormat currencyFormat = NumberFormat.getNumberInstance(Locale.UK);
-            currencyFormat.setMinimumFractionDigits(2);
-            currencyFormat.setMaximumFractionDigits(2);
-            tvBalanceValue.setText("£" + currencyFormat.format(balance));
-        }
+//        if (tvBalanceValue != null) {
+//            double balance = dbHelper.getCurrentBalance();
+//            NumberFormat currencyFormat = NumberFormat.getNumberInstance(Locale.UK);
+//            currencyFormat.setMinimumFractionDigits(2);
+//            currencyFormat.setMaximumFractionDigits(2);
+//            tvBalanceValue.setText("£" + currencyFormat.format(balance));
+//        }
     }
 
     private String capitalize(String text) {
