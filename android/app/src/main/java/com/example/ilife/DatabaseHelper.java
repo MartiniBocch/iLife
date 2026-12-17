@@ -15,7 +15,7 @@ import java.util.Locale;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "iLife.db";
-    private static final int DATABASE_VERSION = 3;
+    private static final int DATABASE_VERSION = 5;
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -94,7 +94,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         if (oldVersion < 2) {
             addTaskColumns(db);
         }
-        onCreate(db);
+
+        if (oldVersion < 5) {
+            createWellnessTable(db);
+        }
     }
 
     // Dashboard Query 1: Returns [completedCount, totalTodayCount]
@@ -278,31 +281,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public List<CalendarActivity.CalendarProjectItem> getAllCalendarProjects() {
         return new ArrayList<>();
     }
-
-    // Prepare task data
-    private ContentValues taskValues(String title, String date, String category,
-        int priority, String notes, boolean project, boolean started, boolean completed) {
-
-        ContentValues cv = new ContentValues();
-        cv.put("title", title);
-        cv.put("due_date", date);
-        cv.put("category", category);
-        cv.put("priority", priority);
-        cv.put("notes", notes);
-        cv.put("is_project", project ? 1 : 0);
-        cv.put("started", started ? 1 : 0);
-        cv.put("completed", completed ? 1 : 0);
-
-        return cv;
-    }
-
-    // Update checkbox completion
-//    public boolean updateTaskCompleted(long id, boolean completed) {
-//        ContentValues cv = new ContentValues();
-//        cv.put("completed", completed ? 1 : 0);
-//
-//        return getWritableDatabase().update("tasks", cv, "id = ?", new String[]{String.valueOf(id)}) == 1;
-//    }
 
     // Delete task
     public boolean deleteTask(long id) {
