@@ -11,9 +11,6 @@
     <string name="here_s_your_at_a_glance_view_of_tasks_finances_and_wellbeing">Here\'s your at-a-glance view of tasks, finances, and wellbeing.</string>
     <string name="schedule_amp_calendar"><![CDATA[Schedule & Calendar]]></string>
     <string name="overview_tasks">Overview of your upcoming tasks and deadlines.</string>
-    <string name="clear_calendar">Your calendar is clear</string>
-    <string name="add_tasks_or_projects_to_see_them_here">Add tasks or projects to see them here.</string>
-
     <!-- Task Manager -->
     <string name="tasks_title">Task Manager</string>
     <string name="my_tasks">My Tasks</string>
