@@ -211,4 +211,40 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         getWritableDatabase().delete("work_logs", "id = ?", new String[]{String.valueOf(id)});
     }
 
+    // --- Calendar & Dashboard Task Helpers ---
+
+    public java.util.List<CalendarActivity.CalendarTaskItem> getAllCalendarTasks() {
+        java.util.List<CalendarActivity.CalendarTaskItem> list = new java.util.ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.rawQuery(
+                "SELECT id, title, due_date, completed FROM tasks ORDER BY due_date ASC, id ASC",
+                null
+        );
+        while (cursor.moveToNext()) {
+            long id = cursor.getLong(0);
+            String title = cursor.getString(1);
+            String dueDate = cursor.getString(2);
+            boolean completed = cursor.getInt(3) == 1;
+            list.add(new CalendarActivity.CalendarTaskItem(id, title, dueDate, "Task", completed));
+        }
+        cursor.close();
+        return list;
+    }
+
+    public java.util.List<CalendarActivity.CalendarProjectItem> getAllCalendarProjects() {
+        return new java.util.ArrayList<>();
+    }
+
+    public boolean updateTaskCompleted(long taskId, boolean completed) {
+        ContentValues cv = new ContentValues();
+        cv.put("completed", completed ? 1 : 0);
+        int rows = getWritableDatabase().update(
+                "tasks",
+                cv,
+                "id = ?",
+                new String[]{String.valueOf(taskId)}
+        );
+        return rows > 0;
+    }
+
 }
