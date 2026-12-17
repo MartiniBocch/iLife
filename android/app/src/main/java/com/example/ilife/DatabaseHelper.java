@@ -52,6 +52,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 "log_date TEXT, " +
                 "cycle_phase TEXT)");
 
+        // Aika Create finances table with category and date columns
         db.execSQL("CREATE TABLE finances (" +
                 "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
                 "title TEXT, " +
@@ -82,23 +83,28 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
         String today = sdf.format(new Date());
 
+        // Sample Tasks for today
         insertTaskRaw(db, "Complete ITS62204 Android Wireframes", today, 1);
         insertTaskRaw(db, "Review SQLite CRUD implementation", today, 0);
         insertTaskRaw(db, "Prepare formal test plan and screenshots", today, 0);
 
+        // Sample Health Log
         ContentValues health = new ContentValues();
         health.put("log_date", today);
         health.put("cycle_phase", "Follicular");
         db.insert("health_logs", null, health);
 
+        // Sample Finances
         insertFinanceRaw(db, "Part-time Allowance", "income", "Allowance", 1500.00, today);
         insertFinanceRaw(db, "Groceries & Coffee", "expense", "Food", 240.50, today);
 
+        // Sample Work Log
         ContentValues work = new ContentValues();
         work.put("date", today);
         work.put("hours", 5);
         work.put("hourly_rate", 12);
         work.put("notes", "Cafe shift");
+        //to-do function to make the work log insert more readable and consistent with other inserts
         db.insert("work_logs", null, work);
 
         Calendar cal = Calendar.getInstance();
@@ -148,10 +154,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.execSQL("DROP TABLE IF EXISTS health_logs");
         db.execSQL("DROP TABLE IF EXISTS finances");
         db.execSQL("DROP TABLE IF EXISTS work_logs");
-        db.execSQL("DROP TABLE IF EXISTS wellness_logs");
         onCreate(db);
     }
 
+    // Dashboard Query 1: Returns [completedCount, totalTodayCount]
     public int[] getTodayTaskStats(String todayDate) {
         SQLiteDatabase db = this.getReadableDatabase();
         int total = 0;
@@ -165,6 +171,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return new int[]{completed, total};
     }
 
+    // Dashboard Query 2: Returns today's cyclePhase or "Log today"
     public String getTodayCyclePhase(String todayDate) {
         SQLiteDatabase db = this.getReadableDatabase();
         String phase = "Log today";
@@ -179,6 +186,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return phase;
     }
 
+    // Dashboard Query 3: Returns (incomeTotal - expenseTotal)
     public double getCurrentBalance() {
         SQLiteDatabase db = this.getReadableDatabase();
         double income = 0;
@@ -193,7 +201,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         cursor.close();
         return income - expense;
     }
-
+    // @aika Dashboard Query 4: Returns [hours, earnings] for the last 7 days
     public double[] getWeeklyWorkTotals(String sevenDaysAgo) {
         SQLiteDatabase db = this.getReadableDatabase();
         double hours = 0;
@@ -206,6 +214,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         cursor.close();
         return new double[]{hours, earnings};
     }
+
+    // @aika finance methods 
 
     public Cursor getAllFinances() {
         return getReadableDatabase().rawQuery("SELECT * FROM finances ORDER BY date DESC, id DESC", null);
@@ -227,6 +237,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public void deleteFinance(int id) {
         getWritableDatabase().delete("finances", "id = ?", new String[]{String.valueOf(id)});
     }
+
+    // @aika work log methods 
 
     public Cursor getAllWorkLogs() {
         return getReadableDatabase().rawQuery("SELECT * FROM work_logs ORDER BY date DESC, id DESC", null);
