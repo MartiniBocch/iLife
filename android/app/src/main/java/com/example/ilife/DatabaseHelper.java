@@ -72,7 +72,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         work.put("notes", "Cafe shift");
         //to-do function to make the work log insert more readable and consistent with other inserts
         db.insert("work_logs", null, work);
-    
+
     }
 
     private void insertTaskRaw(SQLiteDatabase db, String title, String dueDate, int completed) {
@@ -160,7 +160,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return new double[]{hours, earnings};
     }
 
-    // @aika finance methods 
+    // @aika finance methods
 
     public Cursor getAllFinances() {
         return getReadableDatabase().rawQuery("SELECT * FROM finances ORDER BY date DESC, id DESC", null);
@@ -183,7 +183,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         getWritableDatabase().delete("finances", "id = ?", new String[]{String.valueOf(id)});
     }
 
-    // @aika work log methods 
+    // @aika work log methods
 
     public Cursor getAllWorkLogs() {
         return getReadableDatabase().rawQuery("SELECT * FROM work_logs ORDER BY date DESC, id DESC", null);
