@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="tv_wellness_date" type="id" />
+    <item name="card_overload_banner" type="id" />
+    <item name="tv_overload_title" type="id" />
+    <item name="tv_overload_status_badge" type="id" />
+    <item name="tv_overload_message" type="id" />
+    <item name="tv_today_mood" type="id" />
+    <item name="tv_today_sleep" type="id" />
+    <item name="tv_today_water" type="id" />
+    <item name="tv_audio_status" type="id" />
+    <item name="layout_diary_entries" type="id" />
+    <item name="btn_open_checkin" type="id" />
+    <item name="btn_add_diary" type="id" />
+    <item name="btn_sound_rain" type="id" />
+    <item name="btn_sound_forest" type="id" />
+    <item name="btn_sound_waves" type="id" />
+    <item name="btn_sound_stop" type="id" />
+</resources>
