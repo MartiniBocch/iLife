@@ -1,5 +1,6 @@
 package com.example.ilife;
 
+import androidx.core.splashscreen.SplashScreen;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
@@ -39,8 +40,17 @@ public class HomeActivity extends BaseDrawerActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+
+        // Initialise iLife splash screen
+        SplashScreen splashScreen = SplashScreen.installSplashScreen(this);
+
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_home);
+
+        // Fade out the splash screen when the dashboard is ready
+        splashScreen.setOnExitAnimationListener(provider -> {
+            provider.getView().animate().alpha(0f).setDuration(300).withEndAction(provider::remove).start();
+        });
 
         Toolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setTitle("Home");
