@@ -8,7 +8,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "iLife.db";
-    private static final int DATABASE_VERSION = 1;
+    private static final int DATABASE_VERSION = 2;
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -43,6 +43,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 "hourly_rate REAL, " +
                 "notes TEXT)");
 
+        addTaskColumns(db);
         seedSampleData(db);
     }
 
@@ -95,11 +96,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        db.execSQL("DROP TABLE IF EXISTS tasks");
-        db.execSQL("DROP TABLE IF EXISTS health_logs");
-        db.execSQL("DROP TABLE IF EXISTS finances");
-        db.execSQL("DROP TABLE IF EXISTS work_logs");
-        onCreate(db);
+        if (oldVersion < 2) {
+            addTaskColumns(db);
+        }
     }
 
     // Dashboard Query 1: Returns [completedCount, totalTodayCount]
@@ -209,6 +208,73 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     public void deleteWorkLog(int id) {
         getWritableDatabase().delete("work_logs", "id = ?", new String[]{String.valueOf(id)});
+    }
+
+    // @hayley Additional task columns
+    private void addTaskColumns(SQLiteDatabase db) {
+        db.execSQL("ALTER TABLE tasks ADD COLUMN category TEXT NOT NULL DEFAULT 'Personal'");
+        db.execSQL("ALTER TABLE tasks ADD COLUMN priority INTEGER NOT NULL DEFAULT 1");
+        db.execSQL("ALTER TABLE tasks ADD COLUMN notes TEXT NOT NULL DEFAULT ''");
+        db.execSQL("ALTER TABLE tasks ADD COLUMN is_project INTEGER NOT NULL DEFAULT 0");
+        db.execSQL("ALTER TABLE tasks ADD COLUMN started INTEGER NOT NULL DEFAULT 0");
+    }
+
+    // Task Manager
+
+    // Read all tasks
+    public Cursor getAllTasks() {
+        String today = java.time.LocalDate.now().toString();
+        String sql = "SELECT * FROM tasks " +
+        "ORDER BY CASE WHEN due_date < ? " +
+        "AND completed = 1 THEN 1 ELSE 0 END, " +
+        "due_date ASC, priority DESC, id DESC";
+        return getReadableDatabase().rawQuery(sql, new String[]{today});
+    }
+
+    // Prepare task data
+    private ContentValues taskValues(String title, String date, String category,
+        int priority, String notes, boolean project, boolean started, boolean completed) {
+
+        ContentValues cv = new ContentValues();
+        cv.put("title", title);
+        cv.put("due_date", date);
+        cv.put("category", category);
+        cv.put("priority", priority);
+        cv.put("notes", notes);
+        cv.put("is_project", project ? 1 : 0);
+        cv.put("started", started ? 1 : 0);
+        cv.put("completed", completed ? 1 : 0);
+
+        return cv;
+    }
+
+    // Create task
+    public boolean addTask(String title, String date, String category,
+        int priority, String notes, boolean project, boolean started, boolean completed) {
+        ContentValues cv = taskValues(title, date, category, priority, notes, project, started, completed);
+
+        return getWritableDatabase().insert("tasks", null, cv) != -1;
+    }
+
+    // Edit task
+    public boolean updateTask(long id, String title, String date, String category,
+        int priority, String notes, boolean project, boolean started, boolean completed) {
+        ContentValues cv = taskValues(title, date, category, priority, notes, project, started, completed);
+
+        return getWritableDatabase().update("tasks", cv, "id = ?", new String[]{String.valueOf(id)}) == 1;
+    }
+
+    // Update checkbox completion
+    public boolean updateTaskCompleted(long id, boolean completed) {
+        ContentValues cv = new ContentValues();
+        cv.put("completed", completed ? 1 : 0);
+
+        return getWritableDatabase().update("tasks", cv, "id = ?", new String[]{String.valueOf(id)}) == 1;
+    }
+
+    // Delete task
+    public boolean deleteTask(long id) {
+        return getWritableDatabase().delete("tasks", "id = ?", new String[]{String.valueOf(id)}) == 1;
     }
 
 }

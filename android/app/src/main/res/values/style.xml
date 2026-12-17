@@ -16,4 +16,22 @@
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
     </style>
+
+    <!-- Reusable application styles -->
+    <style name="ILifeHeading">
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/slate_900</item>
+    </style>
+
+    <style name="ILifeLabel">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/slate_900</item>
+    </style>
+
+    <style name="ILifeBody">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/slate_500</item>
+    </style>
 </resources>
