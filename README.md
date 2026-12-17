@@ -1,124 +1,276 @@
-# iLife — Android (Java) & Web Prototype Repository
+# iLife – Personal Productivity and Lifestyle Manager
 
-Welcome to the **iLife** repository! This project consolidates task/assignment planning, work/shift income tracking, lifestyle & mood monitoring, and proactive burnout/overload alerts into a single unified Android application built for students and young working adults (aligned with **UN SDG 8: Decent Work and Economic Growth**).
+**Module:** ITS62204 – Mobile Applications Development  
+**Assessment:** Assessment 2 
+**Institution:** Taylor's University  
+**Platform:** Android  
+**Programming Language:** Java
 
----
+## 1. Project Overview
 
-## 1. Understanding the Repository Structure (Why are Web and Android together?)
+iLife is an Android mobile application designed to help university students
+and young working adults manage their academic responsibilities, work
+commitments, finances and personal well-being within a single application.
 
-You will notice both **React/Vite** files and an **`android/`** folder in the root directory. Here is how they relate so nobody gets confused:
+The application supports United Nations Sustainable Development Goal 8
+(SDG 8) – Decent Work and Economic Growth, by encouraging productive
+work habits, financial awareness and sustainable work-life balance.
+
+## 2. Application Features
+
+| Module | Description |
+|---|---|
+| Home Dashboard | Displays daily tasks, weekly schedules and financial summaries. |
+| Task Manager | Supports creating, viewing, editing, deleting, searching and filtering tasks and projects. |
+| Calendar | Displays scheduled tasks and deadlines through weekly grid and timeline views. |
+| Work Tracker | Records working hours, hourly rates and automatically calculates earnings. |
+| Finance Tracker | Manages income, expenses, transaction categories and current balances. |
+| Personal Wellness | Provides daily mood, hydration and sleep tracking, reflection diaries, overload detection and ambient audio. |
+
+Additional features include:
+
+- Custom application icon and animated splash screen.
+- Shared navigation drawer.
+- Persistent local data storage.
+- Input validation and deletion confirmation.
+- Responsive user interface layouts.
+
+## 3. Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Android Studio | Application development environment |
+| Java | Application logic and functionality |
+| XML | User interface layouts and resources |
+| SQLite | Persistent local database storage |
+| MediaPlayer | Ambient audio playback |
+| AndroidX | Android application components |
+| Material Design Components | User interface elements |
+| Gradle | Build configuration and dependency management |
+| Git and GitHub | Version control and team collaboration |
+
+### Advanced Android Techniques
+
+#### SQLite Database
+
+The application uses SQLiteOpenHelper through DatabaseHelper.java to
+manage local data storage and database operations.
+
+Create, Read, Update and Delete (CRUD) operations are implemented for
+tasks, financial transactions and work records.
+
+#### Multimedia
+
+The Personal Wellness module uses Android's MediaPlayer API to provide
+looping ambient audio, including Rain, Forest and Waves.
+
+Audio resources are stored locally, allowing playback without an
+internet connection.
+
+## 4. System Requirements
+
+| Requirement | Specification |
+|---|---|
+| IDE | Android Studio compatible with AGP 9.4.1 |
+| Gradle JDK | JDK 25 |
+| Minimum Android SDK | API 26 (Android 8.0) |
+| Compile SDK | API 37 |
+| Target SDK | API 37 |
+| Gradle Version | 9.6.0 |
+| Android Gradle Plugin | 9.4.1 |
+| Application ID | com.example.ilife |
+
+An internet connection is required during the initial Gradle sync to
+download project dependencies.
+
+## 5. Project Structure
 
 ```text
 iLife/
-├── android/                     <-- PRIMARY WORKSPACE: Native Android Studio / Java project
-│   └── app/src/
-│       ├── main/
-│       │   ├── java/com/.../    <-- All Java Activities, Fragments, Models, SQLite DAOs & Rules
-│       │   └── res/             <-- XML layouts, colors, strings, drawables, menus
-│       └── test/ & androidTest/ <-- Unit & UI tests (Member 4)
-├── src/                         <-- REFERENCE ONLY: Original React prototype (pages & entities)
-│   ├── entities/                <-- Reference data schemas (Task.js, Finance.js, HealthLog.js, etc.)
-│   └── pages/                   <-- Reference UI flows (Home, Tasks, Finances, Work, Cycle, etc.)
-├── public/                      <-- Static web assets (reference only)
-├── capacitor.config.json        <-- Capacitor bridge config (created when wrapping the web build)
-├── package.json                 <-- Web prototype dependencies (do NOT edit unless updating web demo)
-└── vite.config.js               <-- Web bundler config
+├── android/
+│   ├── app/
+│   │   ├── src/main/
+│   │   │   ├── java/com/example/ilife/
+│   │   │   │   ├── BaseDrawerActivity.java
+│   │   │   │   ├── HomeActivity.java
+│   │   │   │   ├── TasksActivity.java
+│   │   │   │   ├── CalendarActivity.java
+│   │   │   │   ├── CalendarWidgetHelper.java
+│   │   │   │   ├── WorkActivity.java
+│   │   │   │   ├── FinancesActivity.java
+│   │   │   │   ├── WellnessActivity.java
+│   │   │   │   ├── DatabaseHelper.java
+│   │   │   │   ├── OverloadDetector.java
+│   │   │   │   └── AmbientSoundManager.java
+│   │   │   ├── res/
+│   │   │   │   ├── drawable/
+│   │   │   │   ├── layout/
+│   │   │   │   ├── menu/
+│   │   │   │   ├── raw/
+│   │   │   │   └── values/
+│   │   │   └── AndroidManifest.xml
+│   │   └── build.gradle
+│   ├── gradle/
+│   ├── build.gradle
+│   ├── settings.gradle
+│   └── variables.gradle
+├── src/
+├── public/
+└── README.md
 ```
 
-### Important Rule: Web (`src/`) vs. Native Android (`android/`)
-* **`src/` (React/Vite)** is our **UI & data-model reference prototype**. You can inspect `src/entities/*.js` to see what fields each database table needs, and `src/pages/*.jsx` to see how each screen flows.
-* **`android/`** is where we build our **native Java + XML + SQLite Android application**.
-* **How to open the project:** Open the **`iLife/android/`** folder directly inside **Android Studio** (or work inside `android/` in VS Code with Gradle). Do **not** commit build outputs (`android/build/`, `dist/`, `node_modules/`).
+The `android/` directory contains the native Android application.
 
----
+The `src/` and `public/` directories contain the original React web
+prototype, which was used as a design reference during development.
+These directories are not required to run the Android application.
 
-## 2. Team Roles & Folder Ownership
+## 6. Installation and Setup
 
-To prevent merge conflicts on GitHub, each team member owns specific packages and XML layouts inside `android/app/src/`:
+### Step 1 – Download the Project
 
-### Member 1 (Project Lead): Core Architecture, Dashboard, SQLite & Integration
-* **Responsibilities:** Base `MainActivity` & bottom navigation, SQLite database setup (`SQLiteOpenHelper`), unified Dashboard (`Home`), and PR reviews/merges.
-* **Primary Folders:**
-  * `android/app/src/main/java/.../data/` (`DatabaseHelper.java`, table schemas, shared CRUD helpers)
-  * `android/app/src/main/java/.../ui/dashboard/`
-  * `android/app/src/main/res/layout/activity_main.xml` & `fragment_dashboard.xml`
+Clone the GitHub repository using the following command:
 
-### Member 2: Task Manager + Overall UI/UX Design
-* **Responsibilities:** Task & project management (create, edit, search, filter by *Projects / In Progress / Completed*, deadlines, priorities) and consistent app-wide styling/themes.
-* **Reference Files:** `src/pages/Tasks.jsx`, `src/pages/Education.jsx`, `src/entities/Task.js`, `src/entities/Project.js`
-* **Primary Folders:**
-  * `android/app/src/main/java/.../model/Task.java` (and `Project.java`)
-  * `android/app/src/main/java/.../ui/tasks/` (Task screen Activity/Fragment, `TaskAdapter`, Add/Edit Task dialog/form)
-  * `android/app/src/main/res/layout/` (task layouts & item cards)
-  * `android/app/src/main/res/values/` (`colors.xml`, `themes.xml`, `dimens.xml`, `styles.xml`)
+```bash
+git clone https://github.com/MartiniBocch/iLife.git
+```
 
-### Member 3: Finance Tracker + Work / Shift Tracker
-* **Responsibilities:** Expense & income logging (RM currency), balance/income/outcome summaries, transaction categories/filters, and part-time/gig shift & earnings logging (`WorkLog`).
-* **Reference Files:** `src/pages/Finances.jsx`, `src/pages/Work.jsx`, `src/entities/Finance.js`, `src/entities/WorkLog.js`
-* **Primary Folders:**
-  * `android/app/src/main/java/.../model/Finance.java` & `WorkLog.java`
-  * `android/app/src/main/java/.../ui/finance/` (Finance Tracker screen, `TransactionAdapter`, Add Transaction & Shift Logger flows)
-  * `android/app/src/main/res/layout/` (finance & work/shift layouts and transaction list items)
+Alternatively, download and extract the submitted source code ZIP file.
 
-### Member 4: Wellness, Overload Insights & Formal Testing
-* **Responsibilities:** Lifestyle & daily wellness check-ins (sleep, hydration, steps/activity, mood & energy), rule-based overload/burnout detection (e.g., `< 6h` sleep on 3+ nights with 2+ deadlines, schedule conflicts, rest alerts), and all formal unit/UI testing.
-* **Reference Files:** `src/pages/Personal.jsx`, `src/pages/Cycle.jsx`, `src/entities/HealthLog.js`, `src/entities/DiaryLog.js`, `src/entities/BreathingLog.js`
-* **Primary Folders:**
-  * `android/app/src/main/java/.../model/HealthLog.java` (and mood/lifestyle models)
-  * `android/app/src/main/java/.../ui/lifestyle/` & `.../ui/analytics/`
-  * `android/app/src/main/java/.../logic/` (`OverloadEvaluator.java`, rest/conflict rule engine & notifications)
-  * `android/app/src/test/` & `android/app/src/androidTest/` (JUnit & Espresso test suites)
+### Step 2 – Open the Project
 
----
+1. Launch Android Studio.
+2. Select **File > Open**.
+3. Locate the extracted or cloned project folder.
+4. Select the **android** subfolder.
+5. Click **Open**.
 
-## 3. Shared Files Protocol (Read Before Editing!)
+Ensure that the Android project folder is selected instead of the
+outer repository folder.
 
-Certain files are shared across all features. **Coordinate in the group chat before modifying these:**
-1. **`DatabaseHelper.java` / SQLite Schema (`.../data/`)** — If you need a new table or column for your feature, announce it first and bump the database version cleanly so no one's local app crashes on schema mismatch.
-2. **`AndroidManifest.xml`** — Whenever you add a new `Activity` or permission (notifications, alarms, etc.).
-3. **`strings.xml`, `colors.xml`, `bottom_nav_menu.xml`** — Always append new entries at the bottom rather than rewriting existing keys.
+### Step 3 – Configure the Android SDK
 
----
+1. Open **Tools > SDK Manager**.
+2. Install Android SDK Platform 37.
+3. Ensure Android SDK Platform-Tools and Build-Tools are installed.
+4. Click **Apply** to complete the installation.
 
-## 4. GitHub Collaboration Workflow
+### Step 4 – Synchronise Gradle
 
-Never push directly to `main`. Follow this workflow for every task:
+1. Allow Android Studio to download the required dependencies.
+2. Select **File > Sync Project with Gradle Files** if required.
+3. Wait until Gradle synchronisation completes successfully.
 
-1. **Sync before starting:**
-   ```bash
-   git checkout main
-   git pull origin main
-   ```
-2. **Create a feature branch named after your module:**
-   ```bash
-   git checkout -b feat/task-manager      # branch for Member 2 example
-   git checkout -b feat/finance-tracker   # branch for Member 3 example
-   git checkout -b feat/wellness-insights # branch for Member 4 example
-   ```
-3. **Commit small, clear changes:**
-   ```bash
-   git add android/
-   git commit -m "feat(tasks): add SQLite CRUD and RecyclerView adapter"
-   ```
-4. **Push and open a Pull Request (PR):**
-   ```bash
-   git push -u origin feat/your-branch-name
-   ```
-   Open a PR into `main` on GitHub, briefly describe what you built/tested, and request a review before merging.
+The project includes the Gradle Wrapper and JVM configuration.
+Ensure JDK 25 is available if automatic provisioning fails.
 
----
+## 7. Running the Application
 
-## 5. Getting Started Locally
+### Option A – Android Emulator
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/MartiniBocch/iLife.git
-   cd iLife
-   ```
-2. Open **Android Studio** -> **Open** -> select the **`iLife/android`** subfolder (not the outer `iLife` root folder).
-3. Wait for Gradle sync to finish, then run the app on an Android Emulator or physical device (`API 24+`).
-4. *(Optional)* To view the original React web prototype for UI/data reference:
-   ```bash
-   npm install
-   npm run dev
-   ```
+1. Open **Tools > Device Manager**.
+2. Select **Create Virtual Device**.
+3. Choose a smartphone device, such as Pixel 8 Pro.
+4. Select an Android system image running API 26 or above.
+5. Complete the virtual device setup.
+6. Launch the emulator.
+7. Select the **app** run configuration in Android Studio.
+8. Click the green **Run** button.
+
+The application should launch with the iLife splash screen, followed
+by the Home Dashboard.
+
+### Option B – Physical Android Device
+
+1. Enable Developer Options on the Android device.
+2. Enable USB Debugging.
+3. Connect the device to the computer using a USB cable.
+4. Accept the USB debugging authorisation prompt.
+5. Select the connected device in Android Studio.
+6. Click **Run**.
+
+The device must support Android 8.0 (API 26) or above.
+
+## 8. Building the APK
+
+The application can be compiled using the Gradle Wrapper.
+
+Open a terminal inside the `android/` directory and execute the
+appropriate command.
+
+### Windows
+
+```powershell
+.\gradlew.bat :app:assembleDebug
+```
+
+### macOS / Linux
+
+```bash
+chmod +x gradlew
+./gradlew :app:assembleDebug
+```
+
+After a successful build, the signed debug APK will be generated at:
+
+```text
+android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+The APK can be installed directly onto a compatible Android device
+or dragged into a running Android emulator.
+
+## 9. Database Configuration
+
+iLife uses a local SQLite database named `iLife.db`.
+
+| Table | Purpose |
+|---|---|
+| tasks | Task details, deadlines, priorities and completion status |
+| finances | Income and expense transactions |
+| work_logs | Working hours, hourly rates and shift records |
+| wellness_logs | Daily wellness check-ins and diary entries |
+
+The database is automatically created when first accessed.
+
+No external database server, manual SQL configuration, API keys or
+user registration are required for the core application features.
+
+Records are stored locally and remain available after the application
+is closed and reopened.
+
+## 10. Testing
+
+The following areas can be tested using an Android emulator or
+compatible physical device:
+
+- Application launch and navigation.
+- Task creation, editing, deletion and completion.
+- Task searching, filtering and calendar integration.
+- Income and expense calculations.
+- Working hours and earnings calculations.
+- Wellness check-ins and overload detection.
+- Ambient audio playback.
+- Invalid input handling.
+- Deletion confirmation.
+- Data persistence.
+- Responsiveness across different screen sizes.
+
+Detailed test cases and execution evidence are documented in the
+Assessment 2 report and accompanying test evidence package.
+
+## 11. Group Contributions
+
+| Member | Name | Student ID | Responsibilities |
+|---|---|---|---|
+| Member 1 | Jennifer Karina Martini Bocchino | 0397376 | Project setup, Home Dashboard, Calendar, database architecture and integration |
+| Member 2 | Hayley Chan Li Qing | 0375680 | Task Manager, overall UI/UX design, splash screen and application icon |
+| Member 3 | Aishath Aika Mohamed | 0363082 | Finance Tracker, Work Tracker and earnings calculations |
+| Member 4 | Howard Tan Jun Hao | 0374710 | Personal Wellness, overload detection, multimedia and formal testing |
+
+## 12. GitHub Repository
+
+https://github.com/MartiniBocch/iLife
+
+The project was developed collaboratively using Git feature branches,
+pull requests and incremental commits.
