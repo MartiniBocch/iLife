@@ -1,9 +1,16 @@
 package com.example.ilife;
+
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
 
@@ -43,13 +50,14 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 "hourly_rate REAL, " +
                 "notes TEXT)");
 
+        createWellnessTable(db);
         addTaskColumns(db);
         seedSampleData(db);
     }
 
     private void seedSampleData(SQLiteDatabase db) {
-        String today = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault())
-                .format(new java.util.Date());
+        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+                .format(new Date());
 
         // Sample Health Log
         ContentValues health = new ContentValues();
@@ -147,6 +155,45 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return new double[]{hours, earnings};
     }
 
+// Task CRUD methods for TasksActivity
+
+    public Cursor getAllTasks() {
+        return getReadableDatabase().rawQuery("SELECT * FROM tasks ORDER BY due_date ASC, id DESC", null);
+    }
+
+    public boolean addTask(String title, String dueDate, String category, int priority,
+                           String notes, boolean isProject, boolean started, boolean completed) {
+        ContentValues cv = new ContentValues();
+        cv.put("title", title);
+        cv.put("due_date", dueDate);
+        cv.put("category", category);
+        cv.put("priority", priority);
+        cv.put("notes", notes);
+        cv.put("is_project", isProject ? 1 : 0);
+        cv.put("started", started ? 1 : 0);
+        cv.put("completed", completed ? 1 : 0);
+        return getWritableDatabase().insert("tasks", null, cv) != -1;
+    }
+
+    public boolean updateTask(long id, String title, String dueDate, String category, int priority,
+                              String notes, boolean isProject, boolean started, boolean completed) {
+        ContentValues cv = new ContentValues();
+        cv.put("title", title);
+        cv.put("due_date", dueDate);
+        cv.put("category", category);
+        cv.put("priority", priority);
+        cv.put("notes", notes);
+        cv.put("is_project", isProject ? 1 : 0);
+        cv.put("started", started ? 1 : 0);
+        cv.put("completed", completed ? 1 : 0);
+        return getWritableDatabase().update("tasks", cv, "id = ?", new String[]{String.valueOf(id)}) > 0;
+    }
+
+    public boolean updateTaskCompleted(long id, boolean completed) {
+        ContentValues cv = new ContentValues();
+        cv.put("completed", completed ? 1 : 0);
+        return getWritableDatabase().update("tasks", cv, "id = ?", new String[]{String.valueOf(id)}) > 0;
+    }
     // @aika finance methods
 
     public Cursor getAllFinances() {
@@ -170,7 +217,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         getWritableDatabase().delete("finances", "id = ?", new String[]{String.valueOf(id)});
     }
 
-    // @aika work log methods
+    // @aika work log methods 
 
     public Cursor getAllWorkLogs() {
         return getReadableDatabase().rawQuery("SELECT * FROM work_logs ORDER BY date DESC, id DESC", null);
@@ -208,20 +255,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     // Task Manager
-
-    // Read all tasks
-    public Cursor getAllTasks() {
-        String today = java.time.LocalDate.now().toString();
-        String sql = "SELECT * FROM tasks " +
-        "ORDER BY CASE WHEN due_date < ? " +
-        "AND completed = 1 THEN 1 ELSE 0 END, " +
-        "due_date ASC, priority DESC, id DESC";
-        return getReadableDatabase().rawQuery(sql, new String[]{today});
-    }
     // --- Calendar & Dashboard Task Helpers ---
 
-     public java.util.List<CalendarActivity.CalendarTaskItem> getAllCalendarTasks() {
-         java.util.List<CalendarActivity.CalendarTaskItem> list = new java.util.ArrayList<>();
+     public List<CalendarActivity.CalendarTaskItem> getAllCalendarTasks() {
+         List<CalendarActivity.CalendarTaskItem> list = new ArrayList<>();
          SQLiteDatabase db = this.getReadableDatabase();
          Cursor cursor = db.rawQuery(
                  "SELECT id, title, due_date, completed FROM tasks ORDER BY due_date ASC, id ASC",
@@ -238,21 +275,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
          return list;
     }
 
-    public java.util.List<CalendarActivity.CalendarProjectItem> getAllCalendarProjects() {
-        return new java.util.ArrayList<>();
+    public List<CalendarActivity.CalendarProjectItem> getAllCalendarProjects() {
+        return new ArrayList<>();
     }
-
-     public boolean updateTaskCompleted(long taskId, boolean completed) {
-         ContentValues cv = new ContentValues();
-         cv.put("completed", completed ? 1 : 0);
-         int rows = getWritableDatabase().update(
-                 "tasks",
-                 cv,
-                 "id = ?",
-                 new String[]{String.valueOf(taskId)}
-         );
-         return rows > 0;
-     }
 
     // Prepare task data
     private ContentValues taskValues(String title, String date, String category,
@@ -271,22 +296,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return cv;
     }
 
-    // Create task
-    public boolean addTask(String title, String date, String category,
-        int priority, String notes, boolean project, boolean started, boolean completed) {
-        ContentValues cv = taskValues(title, date, category, priority, notes, project, started, completed);
-
-        return getWritableDatabase().insert("tasks", null, cv) != -1;
-    }
-
-    // Edit task
-    public boolean updateTask(long id, String title, String date, String category,
-        int priority, String notes, boolean project, boolean started, boolean completed) {
-        ContentValues cv = taskValues(title, date, category, priority, notes, project, started, completed);
-
-        return getWritableDatabase().update("tasks", cv, "id = ?", new String[]{String.valueOf(id)}) == 1;
-    }
-
     // Update checkbox completion
 //    public boolean updateTaskCompleted(long id, boolean completed) {
 //        ContentValues cv = new ContentValues();
@@ -300,4 +309,96 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return getWritableDatabase().delete("tasks", "id = ?", new String[]{String.valueOf(id)}) == 1;
     }
 
+    // Wellness & Overload Detector Helpers
+    public static class WellnessLog {
+        public long id;
+        public String date;
+        public String mood;
+        public float sleepHours;
+        public int waterGlasses;
+        public String diaryNote;
+
+        public WellnessLog(long id, String date, String mood, float sleepHours, int waterGlasses, String diaryNote) {
+            this.id = id;
+            this.date = date;
+            this.mood = mood;
+            this.sleepHours = sleepHours;
+            this.waterGlasses = waterGlasses;
+            this.diaryNote = diaryNote;
+        }
+    }
+
+    private void createWellnessTable(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS wellness_logs (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "log_date TEXT UNIQUE, " +
+                "mood TEXT, " +
+                "sleep_hours REAL, " +
+                "water_glasses INTEGER, " +
+                "diary_note TEXT)");
+    }
+
+    public WellnessLog getTodayWellnessLog() {
+        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+                .format(new Date());
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.rawQuery("SELECT id, log_date, mood, sleep_hours, water_glasses, diary_note FROM wellness_logs WHERE log_date = ? LIMIT 1", new String[]{today});
+        WellnessLog log = null;
+        if (cursor.moveToFirst()) {
+            log = new WellnessLog(
+                    cursor.getLong(0),
+                    cursor.getString(1),
+                    cursor.getString(2),
+                    cursor.getFloat(3),
+                    cursor.getInt(4),
+                    cursor.getString(5)
+            );
+        }
+        cursor.close();
+        return log;
+    }
+
+    public List<WellnessLog> getRecentWellnessLogs(int limit) {
+        List<WellnessLog> list = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.rawQuery("SELECT id, log_date, mood, sleep_hours, water_glasses, diary_note FROM wellness_logs ORDER BY log_date DESC, id DESC LIMIT " + limit, null);
+        while (cursor.moveToNext()) {
+            list.add(new WellnessLog(
+                    cursor.getLong(0),
+                    cursor.getString(1),
+                    cursor.getString(2),
+                    cursor.getFloat(3),
+                    cursor.getInt(4),
+                    cursor.getString(5)
+            ));
+        }
+        cursor.close();
+        return list;
+    }
+
+    public void saveOrUpdateWellnessLog(String date, String mood, float sleepHours, int waterGlasses, String diaryNote) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put("log_date", date);
+        cv.put("mood", mood);
+        cv.put("sleep_hours", sleepHours);
+        cv.put("water_glasses", waterGlasses);
+        cv.put("diary_note", diaryNote);
+
+        int rows = db.update("wellness_logs", cv, "log_date = ?", new String[]{date});
+        if (rows == 0) {
+            db.insert("wellness_logs", null, cv);
+        }
+    }
+
+    public int getPendingTaskCount() {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.rawQuery("SELECT COUNT(*) FROM tasks WHERE completed = 0", null);
+        int count = 0;
+        if (cursor.moveToFirst()) {
+            count = cursor.getInt(0);
+        }
+        cursor.close();
+        return count;
+    }
 }

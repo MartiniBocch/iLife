@@ -1,14 +1,14 @@
 package com.example.ilife;
 
-import android.os.Build;
 import android.content.Intent;
-import android.os.Bundle;
-import android.util.Log;
+import android.widget.Toast;
+
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
+
 import com.google.android.material.navigation.NavigationView;
 
 public abstract class BaseDrawerActivity extends AppCompatActivity {
@@ -31,7 +31,7 @@ public abstract class BaseDrawerActivity extends AppCompatActivity {
 
     private void initDrawer(int currentMenuId, String title) {
         drawerLayout = findViewById(R.id.drawer_layout);
-        NavigationView navigationView = findViewById(R.id.nav_view);
+        navigationView = findViewById(R.id.nav_view);
 
         if (toolbar != null) {
             if (title != null) {
@@ -97,8 +97,6 @@ public abstract class BaseDrawerActivity extends AppCompatActivity {
                 return true;
             });
         }
-            finish();
-        }
     }
 
     @Override
@@ -108,29 +106,5 @@ public abstract class BaseDrawerActivity extends AppCompatActivity {
         } else {
             super.onBackPressed();
         }
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        Log.d(TAG, getClass().getSimpleName() + ": onResume");
-    }
-
-    @Override
-    protected void onPause() {
-        super.onPause();
-        Log.d(TAG, getClass().getSimpleName() + ": onPause");
-    }
-
-    @Override
-    protected void onStop() {
-        super.onStop();
-        Log.d(TAG, getClass().getSimpleName() + ": onStop");
-    }
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        Log.d(TAG, getClass().getSimpleName() + ": onDestroy");
     }
 }

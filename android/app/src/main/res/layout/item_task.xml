@@ -21,6 +21,17 @@
         android:paddingTop="18dp"
         android:paddingBottom="5dp">
 
+        <!-- Category badge -->
+        <TextView
+            android:id="@+id/txtTaskCategory"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp"
+            android:textColor="@color/slate_900"
+            android:textSize="12sp" />
+
         <!-- Task title -->
         <TextView
             android:id="@+id/txtTaskTitle"
@@ -56,6 +67,15 @@
         <TextView
             android:id="@+id/txtTaskPriority"
             style="@style/TaskValue" />
+
+        <!-- Task status -->
+        <TextView
+            android:id="@+id/txtTaskStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="@color/slate_500"
+            android:textSize="12sp" />
 
         <!-- Task completion checkbox -->
         <androidx.appcompat.widget.AppCompatCheckBox

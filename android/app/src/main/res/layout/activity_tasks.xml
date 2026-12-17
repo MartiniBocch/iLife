@@ -102,6 +102,24 @@
 
                 </com.google.android.material.card.MaterialCardView>
 
+                <!-- Task Summary and Progress Bar -->
+                <TextView
+                    android:id="@+id/txtTaskSummary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:textColor="@color/slate_500"
+                    android:textSize="14sp" />
+
+                <ProgressBar
+                    android:id="@+id/taskProgress"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="8dp"
+                    android:max="100" />
+
                 <!-- Today, Upcoming and Completed tabs -->
                 <LinearLayout
                     android:id="@+id/filterContainer"
