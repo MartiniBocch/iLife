@@ -33,8 +33,8 @@ public class HomeActivity extends BaseDrawerActivity {
 
         //MaterialCardView cardFinances = findViewById(R.id.card_finances);
         //if (cardFinances != null) {
-          //  cardFinances.setOnClickListener(v ->
-            //        startActivity(new Intent(this, FinancesActivity.class)));
+        //  cardFinances.setOnClickListener(v ->
+        //        startActivity(new Intent(this, FinancesActivity.class)));
         //}
     }
 
