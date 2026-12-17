@@ -69,6 +69,12 @@ public abstract class BaseDrawerActivity extends AppCompatActivity {
                         overridePendingTransition(0, 0);
                         finish();
                     }
+                } else if (id == R.id.nav_tasks) {
+                    if (!(this instanceof TasksActivity)) {
+                        startActivity(new Intent(this, TasksActivity.class));
+                        overridePendingTransition(0, 0);
+                        finish();
+                    }
                 } else if (id == R.id.nav_work) {
                     if (!(this instanceof WorkActivity)) {
                         startActivity(new Intent(this, WorkActivity.class));

@@ -3,17 +3,12 @@
 
     <!-- Task Manager text -->
     <string name="tm_search">Search</string>
-    <string name="tm_today">Today</string>
-    <string name="tm_next">Upcoming</string>
-    <string name="tm_done">Completed</string>
-    <string name="tm_overdue">Overdue</string>
     <string name="tm_filters">Task filters</string>
     <string name="tm_add_label">Add Task</string>
     <string name="tm_empty_today">No tasks due today. Use the filters to see all tasks.</string>
     <string name="tm_view">Show tasks</string>
     <string name="tm_priority_filter">Priority</string>
     <string name="tm_extra">%1$s  ×</string>
-    <string name="tm_mid">Mid</string>
 
     <!-- Deadline and priority labels -->
     <style name="TaskMeta">
