@@ -43,6 +43,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 "hourly_rate REAL, " +
                 "notes TEXT)");
 
+        addTaskColumns(db);
         seedSampleData(db);
     }
 
