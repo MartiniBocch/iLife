@@ -149,7 +149,7 @@
                                 android:background="@color/sky_100"
                                 android:contentDescription="@null"
                                 android:padding="8dp"
-                                android:src="@drawable/ic_personal"
+                                android:src="@drawable/ic_wellness"
                                 app:tint="@color/slate_900" />
 
                             <TextView

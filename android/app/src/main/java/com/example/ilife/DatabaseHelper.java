@@ -65,10 +65,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         health.put("cycle_phase", "Follicular");
         db.insert("health_logs", null, health);
 
-        // Sample Finances
-        insertFinanceRaw(db, "Part-time Allowance", "income", "Allowance", 1500.00, today);
-        insertFinanceRaw(db, "Groceries & Coffee", "expense", "Food", 240.50, today);
-
         // Sample Work Log
         ContentValues work = new ContentValues();
         work.put("date", today);
@@ -79,6 +75,25 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.insert("work_logs", null, work);
     }
 
+    // Dashboard Query: Returns (incomeTotal - expenseTotal)
+    public double getCurrentBalance() {
+        SQLiteDatabase db = this.getReadableDatabase();
+        double income = 0;
+        double expense = 0;
+        Cursor cursor = db.rawQuery("SELECT type, amount FROM finances", null);
+        while (cursor.moveToNext()) {
+            String type = cursor.getString(0);
+            double amount = cursor.getDouble(1);
+            if ("income".equalsIgnoreCase(type)) {
+                income += amount;
+            } else if ("expense".equalsIgnoreCase(type)) {
+                expense += amount;
+            }
+        }
+        cursor.close();
+        return income - expense;
+    }
+    
     private void insertFinanceRaw(SQLiteDatabase db, String title, String type, String category, double amount, String date) {
         ContentValues cv = new ContentValues();
         cv.put("title", title);
@@ -100,50 +115,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
-    // Dashboard Query 1: Returns [completedCount, totalTodayCount]
-    public int[] getTodayTaskStats(String todayDate) {
-        SQLiteDatabase db = this.getReadableDatabase();
-        int total = 0;
-        int completed = 0;
-        Cursor cursor = db.rawQuery("SELECT completed FROM tasks WHERE due_date = ?", new String[]{todayDate});
-        while (cursor.moveToNext()) {
-            total++;
-            if (cursor.getInt(0) == 1) completed++;
-        }
-        cursor.close();
-        return new int[]{completed, total};
-    }
-
-    // Dashboard Query 2: Returns today's cyclePhase or "Log today"
-    public String getTodayCyclePhase(String todayDate) {
-        SQLiteDatabase db = this.getReadableDatabase();
-        String phase = "Log today";
-        Cursor cursor = db.rawQuery("SELECT cycle_phase FROM health_logs WHERE log_date = ? LIMIT 1", new String[]{todayDate});
-        if (cursor.moveToFirst()) {
-            String value = cursor.getString(0);
-            if (value != null && !value.isEmpty() && !value.equalsIgnoreCase("none")) {
-                phase = value;
-            }
-        }
-        cursor.close();
-        return phase;
-    }
-
-    // Dashboard Query 3: Returns (incomeTotal - expenseTotal)
-    public double getCurrentBalance() {
-        SQLiteDatabase db = this.getReadableDatabase();
-        double income = 0;
-        double expense = 0;
-        Cursor cursor = db.rawQuery("SELECT type, amount FROM finances", null);
-        while (cursor.moveToNext()) {
-            String type = cursor.getString(0);
-            double amount = cursor.getDouble(1);
-            if ("income".equalsIgnoreCase(type)) income += amount;
-            else if ("expense".equalsIgnoreCase(type)) expense += amount;
-        }
-        cursor.close();
-        return income - expense;
-    }
     // @aika Dashboard Query 4: Returns [hours, earnings] for the last 7 days
     public double[] getWeeklyWorkTotals(String sevenDaysAgo) {
         SQLiteDatabase db = this.getReadableDatabase();

@@ -7,7 +7,7 @@
         <item android:id="@+id/nav_work" android:icon="@drawable/ic_work" android:title="Work" />
         <item android:id="@+id/nav_finances" android:icon="@drawable/ic_finances" android:title="Finances" />
         <item android:id="@+id/nav_education" android:icon="@drawable/ic_education" android:title="Education" />
-        <item android:id="@+id/nav_personal" android:icon="@drawable/ic_personal" android:title="Personal" />
-        <item android:id="@+id/nav_cycle" android:icon="@drawable/ic_cycle" android:title="Cycle" />
+        <item android:id="@+id/nav_wellness" android:icon="@drawable/ic_wellness" android:title="Wellness" />
+
     </group>
 </menu>

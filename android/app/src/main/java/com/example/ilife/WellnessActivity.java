@@ -40,7 +40,7 @@ public class WellnessActivity extends BaseDrawerActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_wellness);
 
-        setupDrawer(R.id.nav_personal, "Personal Wellness");
+        setupDrawer(R.id.nav_wellness, "Personal Wellness");
 
         dbHelper = new DatabaseHelper(this);
         soundManager = new AmbientSoundManager();
@@ -254,5 +254,6 @@ public class WellnessActivity extends BaseDrawerActivity {
         if (soundManager != null) {
             soundManager.stop();
         }
+        if (dbHelper != null) dbHelper.close();
     }
 }

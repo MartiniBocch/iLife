@@ -77,6 +77,8 @@ public class HomeActivity extends BaseDrawerActivity {
         View embeddedCalendar = findViewById(R.id.embedded_calendar);
         calendarHelper = new CalendarWidgetHelper(this, embeddedCalendar, dbHelper);
 
+        tvBalanceValue = findViewById(R.id.tv_balance_value);
+
         MaterialCardView cardFinances = findViewById(R.id.card_finances);
         if (cardFinances != null) {
           cardFinances.setOnClickListener(v ->
@@ -141,16 +143,15 @@ public class HomeActivity extends BaseDrawerActivity {
 
         if (calendarHelper != null) {
             calendarHelper.refreshData();
-}
+        }
 
-//        if (tvBalanceValue != null) {
-//            double balance = dbHelper.getCurrentBalance();
-//            NumberFormat currencyFormat = NumberFormat.getNumberInstance(Locale.UK);
-//            currencyFormat.setMinimumFractionDigits(2);
-//            currencyFormat.setMaximumFractionDigits(2);
-//            tvBalanceValue.setText("£" + currencyFormat.format(balance));
-//        }
+        if (tvBalanceValue != null) {
+            double balance = dbHelper.getCurrentBalance();
+            tvBalanceValue.setText(String.format(Locale.getDefault(), "RM %.2f", balance));
+        }
     }
+
+    
 
     private String capitalize(String text) {
         if (text == null || text.isEmpty()) return "General";

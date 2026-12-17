@@ -251,7 +251,7 @@ public class CalendarWidgetHelper {
 
             itemCard.setClickable(true);
             itemCard.setFocusable(true);
-            //itemCard.setOnClickListener(v -> handleToggleTask(task));
+            itemCard.setOnClickListener(v -> handleToggleTask(task));
         }
 
         TextView titleTv = new TextView(context);

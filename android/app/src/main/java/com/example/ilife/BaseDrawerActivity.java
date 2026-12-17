@@ -87,7 +87,7 @@ public abstract class BaseDrawerActivity extends AppCompatActivity {
                         overridePendingTransition(0, 0);
                         finish();
                     }
-                } else if (id == R.id.nav_personal) {
+                } else if (id == R.id.nav_wellness) {
                     if (!(this instanceof WellnessActivity)) {
                         startActivity(new Intent(this, WellnessActivity.class));
                         overridePendingTransition(0, 0);
