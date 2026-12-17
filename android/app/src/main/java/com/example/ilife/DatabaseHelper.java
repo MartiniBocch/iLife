@@ -1,5 +1,4 @@
 package com.example.ilife;
-
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
@@ -215,7 +214,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return new double[]{hours, earnings};
     }
 
-    // @aika finance methods 
+    // @aika finance methods
 
     public Cursor getAllFinances() {
         return getReadableDatabase().rawQuery("SELECT * FROM finances ORDER BY date DESC, id DESC", null);
@@ -238,7 +237,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         getWritableDatabase().delete("finances", "id = ?", new String[]{String.valueOf(id)});
     }
 
-    // @aika work log methods 
+    // @aika work log methods
 
     public Cursor getAllWorkLogs() {
         return getReadableDatabase().rawQuery("SELECT * FROM work_logs ORDER BY date DESC, id DESC", null);
