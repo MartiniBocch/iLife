@@ -43,7 +43,7 @@ public abstract class BaseDrawerActivity extends AppCompatActivity {
         Intent intent = null;
         if (menuId == R.id.nav_home) intent = new Intent(this, HomeActivity.class);
         else if (menuId == R.id.nav_calendar) intent = new Intent(this, CalendarActivity.class);
-        //else if (menuId == R.id.nav_tasks) intent = new Intent(this, TasksActivity.class);
+        else if (menuId == R.id.nav_tasks) intent = new Intent(this, TasksActivity.class);
         else if (menuId == R.id.nav_work) intent = new Intent(this, WorkActivity.class);
         else if (menuId == R.id.nav_finances) intent = new Intent(this, FinancesActivity.class);
         //else if (menuId == R.id.nav_education) intent = new Intent(this, EducationActivity.class);
