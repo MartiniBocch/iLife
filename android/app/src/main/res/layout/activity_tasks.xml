@@ -5,10 +5,10 @@
     android:id="@+id/drawer_layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/white">
+    android:background="@color/slate_50"
+    android:fitsSystemWindows="true">
 
     <LinearLayout
-        android:id="@+id/taskPage"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical">
@@ -17,23 +17,9 @@
         <androidx.appcompat.widget.Toolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="76dp"
-            android:paddingHorizontal="16dp"
-            app:buttonGravity="center_vertical"
-            app:contentInsetStartWithNavigation="0dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:fontFamily="sans-serif-medium"
-                android:text="@string/tasks_title"
-                android:textColor="@color/slate_900"
-                android:textSize="22sp"
-                android:textStyle="bold" />
-
-        </androidx.appcompat.widget.Toolbar>
+            android:layout_height="?attr/actionBarSize"
+            android:background="@color/slate_900"
+            android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar" />
 
         <!-- Scrollable task content -->
         <ScrollView
@@ -51,7 +37,7 @@
                 android:clipToPadding="false"
                 android:orientation="vertical"
                 android:paddingHorizontal="26dp"
-                android:paddingTop="10dp"
+                android:paddingTop="24dp"
                 android:paddingBottom="16dp">
 
                 <!-- Search bar -->
@@ -80,6 +66,7 @@
                             android:minHeight="52dp"
                             android:background="@null"
                             android:drawableStart="@drawable/tm_search"
+                            android:drawableTint="@color/slate_500"
                             android:drawablePadding="12dp"
                             android:hint="@string/tm_search"
                             android:imeOptions="actionSearch"
@@ -101,24 +88,6 @@
                     </LinearLayout>
 
                 </com.google.android.material.card.MaterialCardView>
-
-                <!-- Task Summary and Progress Bar -->
-                <TextView
-                    android:id="@+id/txtTaskSummary"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:textColor="@color/slate_500"
-                    android:textSize="14sp" />
-
-                <ProgressBar
-                    android:id="@+id/taskProgress"
-                    style="?android:attr/progressBarStyleHorizontal"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:layout_marginBottom="8dp"
-                    android:max="100" />
 
                 <!-- Today, Upcoming and Completed tabs -->
                 <LinearLayout
@@ -159,14 +128,14 @@
                     android:stateListAnimator="@null"
                     android:text="@string/tm_add_label"
                     android:textAllCaps="false"
-                    android:textColor="@color/slate_800"
+                    android:textColor="@color/white"
                     android:textSize="15sp"
-                    app:backgroundTint="@color/slate_200"
+                    app:backgroundTint="@color/slate_900"
                     app:cornerRadius="13dp"
                     app:icon="@drawable/tm_add"
                     app:iconGravity="textStart"
                     app:iconPadding="5dp"
-                    app:iconTint="@color/slate_800" />
+                    app:iconTint="@color/white" />
 
                 <!-- Empty task message -->
                 <TextView

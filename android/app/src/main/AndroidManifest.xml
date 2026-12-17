@@ -34,6 +34,12 @@
             android:exported="false" />
 
         <activity
+            android:name=".TasksActivity"
+            android:theme="@style/AppTheme.NoActionBar"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".WellnessActivity"
             android:theme="@style/AppTheme.NoActionBarLaunch"
             android:exported="false" />

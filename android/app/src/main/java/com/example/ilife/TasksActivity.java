@@ -2,20 +2,19 @@ package com.example.ilife;
 
 import android.app.DatePickerDialog;
 import android.database.Cursor;
-import android.graphics.Paint;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
-import android.widget.ProgressBar;
+import android.widget.ScrollView;
 import android.widget.Space;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -39,22 +38,32 @@ public class TasksActivity extends BaseDrawerActivity {
     private DatabaseHelper dbHelper;
 
     private EditText editSearch;
-    private TextView txtSummary;
     private TextView txtEmpty;
-    private ProgressBar progressBar;
-
+    private TextView activeFilter;
     private LinearLayout taskGrid;
     private LinearLayout filterContainer;
     private ImageButton btnPriorityFilter;
+    private ScrollView scroll;
 
-    private int selectedFilter = 0;
+    // Task filter options
+    private static final int TODAY = 0;
+    private static final int UPCOMING = 1;
+    private static final int COMPLETED = 2;
+    private static final int ALL = 3;
+    private static final int OVERDUE = 4;
+    private static final int PROJECTS = 5;
+    private static final int IN_PROGRESS = 6;
+
+    private String[] views;
+
+    private int selectedFilter = TODAY;
     private int selectedPriority = -1;
 
     private final ArrayList<Task> allTasks = new ArrayList<>();
     private final ArrayList<Task> visibleTasks = new ArrayList<>();
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
-    private final DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.getDefault());
+    private final DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy", Locale.getDefault());
 
     // Task model
     private static class Task {
@@ -68,72 +77,48 @@ public class TasksActivity extends BaseDrawerActivity {
         boolean completed;
         boolean started;
         boolean project;
-
-        String getStatus() {
-            if (completed) return "Completed";
-            if (started) return "In Progress";
-            return "To Do";
-        }
-
-        String getSection() {
-            LocalDate today = LocalDate.now();
-            if (date.isBefore(today)) {
-                return completed ? "Earlier" : "Overdue";
-            }
-            if (date.equals(today)) {
-                return "Today";
-            }
-            return "Upcoming";
-        }
     }
 
     // Initialise Task Manager
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
         setContentView(R.layout.activity_tasks);
 
+// Navigation drawer and toolbar
         Toolbar toolbar = findViewById(R.id.toolbar);
+        toolbar.setTitle(R.string.tasks_title);
         setupDrawer(toolbar, R.id.nav_tasks);
-
-        // Use the centred title from XML
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayShowTitleEnabled(false);
-        }
 
         dbHelper = new DatabaseHelper(this);
 
         // Connect XML components
         editSearch = findViewById(R.id.editTaskSearch);
-        txtSummary = findViewById(R.id.txtTaskSummary);
         txtEmpty = findViewById(R.id.txtEmptyTasks);
-        progressBar = findViewById(R.id.taskProgress);
-
+        activeFilter = findViewById(R.id.activeTaskFilter);
         taskGrid = findViewById(R.id.taskGrid);
         filterContainer = findViewById(R.id.filterContainer);
         btnPriorityFilter = findViewById(R.id.btnPriorityFilter);
-
-        Button btnAdd = findViewById(R.id.btnAddTask);
+        scroll = findViewById(R.id.taskScroll);
 
         // Restore selected filters
-        if (savedInstanceState != null) {
-            selectedFilter = savedInstanceState.getInt("selectedFilter", 0);
-            selectedPriority = savedInstanceState.getInt("selectedPriority", -1);
+        if (state != null) {
+            selectedFilter = state.getInt("selectedFilter", TODAY);
+            selectedPriority = state.getInt("selectedPriority", -1);
         }
 
-        // Open Add Task popup
-        btnAdd.setOnClickListener(v -> showTaskDialog(new Task()));
+        // Filter
+        views = getResources().getStringArray(R.array.task_filters);
+        findViewById(R.id.btnAddTask).setOnClickListener(v -> showTaskDialog(new Task()));
+        btnPriorityFilter.setOnClickListener(v -> showFilters());
+        activeFilter.setOnClickListener(v -> selectView(selectedFilter > COMPLETED ? TODAY : selectedFilter, -1));
 
-        // Open priority filter
-        btnPriorityFilter.setOnClickListener(v -> showPriorityFilter());
-
+        setupTabs();
         setupSearch();
-        setupFilter();
-        updatePriorityIcon();
 
         // Adjust grid when screen width changes
-        taskGrid.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
-            if (right - left != oldRight - oldLeft) {
+        taskGrid.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
+            if (r - l != oldR - oldL) {
                 taskGrid.post(this::renderTasks);
             }
         });
@@ -164,6 +149,8 @@ public class TasksActivity extends BaseDrawerActivity {
                     task.project = cursor.getInt(cursor.getColumnIndexOrThrow("is_project")) == 1;
 
                     String date = cursor.getString(cursor.getColumnIndexOrThrow("due_date"));
+
+                    // Convert database date into LocalDate
                     try {
                         if (date != null) {
                             task.date = LocalDate.parse(date);
@@ -189,6 +176,7 @@ public class TasksActivity extends BaseDrawerActivity {
                     results.add(task);
                 }
 
+                // Update the screen
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) {
                         return;
@@ -196,8 +184,6 @@ public class TasksActivity extends BaseDrawerActivity {
 
                     allTasks.clear();
                     allTasks.addAll(results);
-
-                    updateSummary();
                     applyFilters();
                 });
 
@@ -210,22 +196,6 @@ public class TasksActivity extends BaseDrawerActivity {
                 });
             }
         });
-    }
-
-    // Calculate overall completion progress
-    private void updateSummary() {
-        int completed = 0;
-        for (Task task : allTasks) {
-            if (task.completed) {
-                completed++;
-            }
-        }
-
-        int total = allTasks.size();
-        txtSummary.setText(getString(R.string.task_summary, completed, total));
-
-        int percentage = total == 0 ? 0 : completed * 100 / total;
-        progressBar.setProgress(percentage);
     }
 
     // Live search
@@ -246,59 +216,102 @@ public class TasksActivity extends BaseDrawerActivity {
         });
     }
 
-    // Generate horizontal filter tabs
-    private void setupFilter() {
-        filterContainer.removeAllViews();
-        String[] filters = getResources().getStringArray(R.array.task_filters);
-
-        for (int i = 0; i < filters.length; i++) {
+    // Generate Today, Upcoming and Completed tabs
+    private void setupTabs() {
+        for (int i = TODAY; i <= COMPLETED; i++) {
             final int index = i;
             TextView tab = new TextView(this);
 
-            tab.setText(filters[i]);
-            tab.setTextSize(13);
+            tab.setText(views[i]);
             tab.setGravity(Gravity.CENTER);
+            tab.setTextSize(15);
             tab.setMinHeight(dp(48));
-            tab.setPadding(dp(14), dp(8), dp(14), dp(8));
-
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            params.setMarginEnd(dp(6));
-            tab.setLayoutParams(params);
-
-            tab.setClickable(true);
             tab.setFocusable(true);
-            tab.setOnClickListener(v -> {
-                selectedFilter = index;
-                updateFilterTabs();
-                applyFilters();
-            });
+            tab.setOnClickListener(v -> selectView(index, selectedPriority));
 
-            filterContainer.addView(tab);
+            float weight = i == TODAY ? 0.8f : 1.1f;
+            filterContainer.addView(tab, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, weight));
         }
 
-        updateFilterTabs();
+        updateTabs();
     }
 
-    // Highlight selected filter tab
-    private void updateFilterTabs() {
+    // Change selected filter
+    private void selectView(int filter, int priority) {
+        selectedFilter = filter;
+        selectedPriority = priority;
+
+        updateTabs();
+        applyFilters();
+        scroll.scrollTo(0, 0);
+    }
+
+    // Update selected tab appearance
+    private void updateTabs() {
         for (int i = 0; i < filterContainer.getChildCount(); i++) {
             TextView tab = (TextView) filterContainer.getChildAt(i);
             boolean selected = i == selectedFilter;
 
-            GradientDrawable background = new GradientDrawable();
-            background.setCornerRadius(dp(12));
-            background.setColor(getColor(selected ? R.color.slate_900 : R.color.slate_50));
+            GradientDrawable pill = new GradientDrawable();
+            pill.setCornerRadius(dp(12));
+            pill.setColor(getColor(selected ? R.color.slate_800 : android.R.color.transparent));
 
-            tab.setBackground(background);
-            tab.setTextColor(getColor(selected ? R.color.white : R.color.slate_500));
-            tab.setTypeface(Typeface.DEFAULT, selected ? Typeface.BOLD : Typeface.NORMAL);
+            tab.setBackground(new android.graphics.drawable.InsetDrawable(pill, dp(3), dp(4), dp(3), dp(4)));
+            tab.setTextColor(getColor(selected ? android.R.color.white : R.color.slate_500));
             tab.setSelected(selected);
         }
+
+        // Display additional selected filters
+        String label = selectedFilter > COMPLETED ? views[selectedFilter] : "";
+        if (selectedPriority >= 0) {
+            if (!label.isEmpty()) {
+                label += " · ";
+            }
+            label += getResources().getStringArray(R.array.task_priorities)[selectedPriority];
+        }
+
+        activeFilter.setText(getString(R.string.tm_extra, label));
+        activeFilter.setVisibility(label.isEmpty() ? View.GONE : View.VISIBLE);
+        btnPriorityFilter.setColorFilter(getColor(label.isEmpty() ? R.color.slate_500 : R.color.slate_900));
     }
 
-    // Priority filter popup
-    private void showPriorityFilter() {
+    // Additional task and priority filters
+    private void showFilters() {
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(24), dp(16), dp(24), dp(8));
+
+        // Calculate overall completion
+        int completed = 0;
+        for (Task task : allTasks) {
+            if (task.completed) {
+                completed++;
+            }
+        }
+
+        TextView summary = new TextView(this);
+        summary.setText(getResources().getQuantityString(R.plurals.task_summary, allTasks.size(), completed, allTasks.size()));
+        summary.setTextColor(getColor(R.color.slate_500));
+        content.addView(summary);
+
+        // Keep the current tab available when changing priority
+        int[] viewIds = selectedFilter <= COMPLETED
+                ? new int[]{selectedFilter, ALL, OVERDUE, PROJECTS, IN_PROGRESS}
+                : new int[]{ALL, OVERDUE, PROJECTS, IN_PROGRESS};
+
+        String[] labels = new String[viewIds.length];
+        int selectedIndex = 0;
+
+        for (int i = 0; i < viewIds.length; i++) {
+            labels[i] = views[viewIds[i]];
+            if (viewIds[i] == selectedFilter) {
+                selectedIndex = i;
+            }
+        }
+
+        Spinner view = addSpinner(content, R.string.tm_view, labels, selectedIndex);
+
+        // Priority filter
         String[] priorities = getResources().getStringArray(R.array.task_priorities);
         String[] options = {
                 getString(R.string.task_priority_all),
@@ -307,67 +320,82 @@ public class TasksActivity extends BaseDrawerActivity {
                 priorities[2]
         };
 
+        Spinner priority = addSpinner(content, R.string.tm_priority_filter, options, selectedPriority + 1);
+
+        ScrollView container = new ScrollView(this);
+        container.addView(content);
+
         new AlertDialog.Builder(this)
-                .setTitle(R.string.task_filter_priority)
-                .setSingleChoiceItems(options, selectedPriority + 1, (dialog, which) -> {
-                    selectedPriority = which - 1;
-                    updatePriorityIcon();
-                    applyFilters();
-                    dialog.dismiss();
-                })
-                .setNegativeButton("Cancel", null)
+                .setTitle(R.string.tm_filters)
+                .setView(container)
+                .setPositiveButton(android.R.string.ok, (d, which) -> selectView(
+                        viewIds[view.getSelectedItemPosition()],
+                        priority.getSelectedItemPosition() - 1))
+                .setNegativeButton(android.R.string.cancel, null)
                 .show();
     }
 
-    // Highlight priority filter icon when active
-    private void updatePriorityIcon() {
-        boolean active = selectedPriority != -1;
-        btnPriorityFilter.setColorFilter(getColor(active ? R.color.slate_900 : R.color.slate_500));
+    // Generate dropdown menus for filters
+    private Spinner addSpinner(LinearLayout content, int label, String[] choices, int selected) {
+        TextView heading = new TextView(this);
+        heading.setText(label);
+        heading.setPadding(0, dp(16), 0, 0);
+        heading.setTextColor(getColor(R.color.slate_900));
+        content.addView(heading);
 
-        GradientDrawable background = new GradientDrawable();
-        background.setCornerRadius(dp(12));
-        background.setColor(getColor(active ? R.color.sky_100 : R.color.white));
-        btnPriorityFilter.setBackground(background);
+        Spinner spinner = new Spinner(this);
+        spinner.setId(View.generateViewId());
+        heading.setLabelFor(spinner.getId());
 
-        String description = getString(R.string.task_filter_priority);
-        if (active) {
-            String[] priorities = getResources().getStringArray(R.array.task_priorities);
-            description += ": " + priorities[selectedPriority];
-        }
-        btnPriorityFilter.setContentDescription(description);
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, choices);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+
+        spinner.setAdapter(adapter);
+        spinner.setSelection(selected);
+
+        content.addView(spinner, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(48)));
+        return spinner;
     }
 
-    // Apply search, status and priority filters
+    // Determine whether task matches selected view
+    private boolean matchesView(Task task, LocalDate today) {
+        switch (selectedFilter) {
+            case TODAY:
+                return task.date.equals(today);
+            case UPCOMING:
+                return !task.completed && task.date.isAfter(today);
+            case COMPLETED:
+                return task.completed;
+            case OVERDUE:
+                return !task.completed && task.date.isBefore(today);
+            case PROJECTS:
+                return task.project;
+            case IN_PROGRESS:
+                return !task.completed && task.started;
+            default:
+                return true;
+        }
+    }
+
+    // Apply search and filters
     private void applyFilters() {
+        LocalDate today = LocalDate.now();
         String query = editSearch.getText().toString().trim().toLowerCase(Locale.ROOT);
         visibleTasks.clear();
 
         for (Task task : allTasks) {
+            if (!matchesView(task, today)) {
+                continue;
+            }
+            if (selectedPriority != -1 && task.priority != selectedPriority) {
+                continue;
+            }
+
             boolean matchesSearch = task.title.toLowerCase(Locale.ROOT).contains(query)
                     || task.notes.toLowerCase(Locale.ROOT).contains(query)
                     || task.category.toLowerCase(Locale.ROOT).contains(query);
 
-            boolean matchesPriority = selectedPriority == -1 || task.priority == selectedPriority;
-            boolean matchesFilter;
-
-            switch (selectedFilter) {
-                case 1:
-                    matchesFilter = task.project;
-                    break;
-                case 2:
-                    matchesFilter = !task.started && !task.completed;
-                    break;
-                case 3:
-                    matchesFilter = task.started && !task.completed;
-                    break;
-                case 4:
-                    matchesFilter = task.completed;
-                    break;
-                default:
-                    matchesFilter = true;
-            }
-
-            if (matchesSearch && matchesPriority && matchesFilter) {
+            if (matchesSearch) {
                 visibleTasks.add(task);
             }
         }
@@ -375,156 +403,84 @@ public class TasksActivity extends BaseDrawerActivity {
         renderTasks();
     }
 
-    // Generate grouped task cards
+    // Display task cards in a responsive grid
     private void renderTasks() {
         if (isFinishing() || isDestroyed()) {
             return;
         }
 
         taskGrid.removeAllViews();
+        txtEmpty.setVisibility(visibleTasks.isEmpty() ? View.VISIBLE : View.GONE);
 
+        // Empty state
         if (visibleTasks.isEmpty()) {
-            txtEmpty.setVisibility(View.VISIBLE);
-            if (allTasks.isEmpty()) {
-                txtEmpty.setText("No tasks yet. Add your first task!");
-            } else {
-                txtEmpty.setText("No matching tasks found.");
-            }
+            boolean emptyToday = selectedFilter == TODAY
+                    && selectedPriority == -1
+                    && editSearch.length() == 0
+                    && !allTasks.isEmpty();
+
+            txtEmpty.setText(emptyToday ? R.string.tm_empty_today : R.string.task_empty);
             return;
         }
 
-        txtEmpty.setVisibility(View.GONE);
+        // Use one column for narrow screens or large text
+        int columns = taskGrid.getWidth() >= dp(294) && getResources().getConfiguration().fontScale <= 1.2f ? 2 : 1;
 
-        // Responsive layout
-        int availableWidth = taskGrid.getWidth();
-        float fontScale = getResources().getConfiguration().fontScale;
-        int columns = availableWidth >= dp(320) && fontScale <= 1.2f ? 2 : 1;
+        for (int i = 0; i < visibleTasks.size(); i += columns) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setBaselineAligned(false);
+            row.setClipChildren(false);
 
-        String[] sections = {"Overdue", "Today", "Upcoming", "Earlier"};
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            params.bottomMargin = dp(13);
+            taskGrid.addView(row, params);
 
-        for (String section : sections) {
-            ArrayList<Task> group = new ArrayList<>();
-            for (Task task : visibleTasks) {
-                if (task.getSection().equals(section)) {
-                    group.add(task);
+            // First task card
+            row.addView(createTaskCard(visibleTasks.get(i), row));
+
+            if (columns == 2) {
+                // Space between cards
+                row.addView(new Space(this), new LinearLayout.LayoutParams(dp(13), 1));
+
+                // Second task card
+                if (i + 1 < visibleTasks.size()) {
+                    row.addView(createTaskCard(visibleTasks.get(i + 1), row));
+                } else {
+                    // Keep odd final card at half width
+                    row.addView(new Space(this), new LinearLayout.LayoutParams(0, 1, 1f));
                 }
-            }
-
-            if (group.isEmpty()) {
-                continue;
-            }
-
-            addSectionHeading(section, group.size());
-
-            for (int i = 0; i < group.size(); i += columns) {
-                LinearLayout row = new LinearLayout(this);
-                row.setOrientation(LinearLayout.HORIZONTAL);
-                row.setBaselineAligned(false);
-
-                LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-                rowParams.bottomMargin = dp(12);
-                row.setLayoutParams(rowParams);
-
-                // First task card
-                row.addView(createTaskCard(group.get(i), row));
-
-                if (columns == 2) {
-                    // Space between cards
-                    Space gap = new Space(this);
-                    row.addView(gap, new LinearLayout.LayoutParams(dp(12), 1));
-
-                    // Second task card
-                    if (i + 1 < group.size()) {
-                        row.addView(createTaskCard(group.get(i + 1), row));
-                    } else {
-                        // Keep an odd final card at half width
-                        Space emptySpace = new Space(this);
-                        row.addView(emptySpace, new LinearLayout.LayoutParams(0, 1, 1f));
-                    }
-                }
-
-                taskGrid.addView(row);
             }
         }
     }
 
-    // Create section headings
-    private void addSectionHeading(String section, int count) {
-        TextView heading = new TextView(this);
-        heading.setText(section + " (" + count + ")");
-        heading.setTextSize(16);
-        heading.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        heading.setTextColor(getColor(section.equals("Overdue") ? R.color.red_600 : R.color.slate_900));
-        heading.setPadding(0, dp(16), 0, dp(12));
-        taskGrid.addView(heading);
-    }
-
-    // Populate an individual task card
+    // Populate individual task card
     private View createTaskCard(Task task, LinearLayout row) {
         View card = getLayoutInflater().inflate(R.layout.item_task, row, false);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0,
-                LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-        card.setLayoutParams(params);
+        card.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
         TextView title = card.findViewById(R.id.txtTaskTitle);
-        TextView category = card.findViewById(R.id.txtTaskCategory);
         TextView date = card.findViewById(R.id.txtTaskDate);
         TextView priority = card.findViewById(R.id.txtTaskPriority);
-        TextView status = card.findViewById(R.id.txtTaskStatus);
         CheckBox checkbox = card.findViewById(R.id.checkTask);
 
-        // Task title
         title.setText(task.title);
-
-        // Category badge
-        category.setText(task.project ? "Project • " + task.category : task.category);
-        GradientDrawable badge = new GradientDrawable();
-        badge.setCornerRadius(dp(8));
-        badge.setColor(getColor(R.color.sky_100));
-        category.setBackground(badge);
-
-        // Deadline
         date.setText(task.date.format(dateFormat));
-        if (task.getSection().equals("Overdue")) {
+
+        if (!task.completed && task.date.isBefore(LocalDate.now())) {
             date.setTextColor(getColor(R.color.red_600));
-        } else {
-            date.setTextColor(getColor(R.color.slate_900));
         }
 
-        // Priority
         String[] priorities = getResources().getStringArray(R.array.task_priorities);
         priority.setText(priorities[task.priority]);
-        switch (task.priority) {
-            case 0:
-                priority.setTextColor(getColor(R.color.green_700));
-                break;
-            case 2:
-                priority.setTextColor(getColor(R.color.red_600));
-                break;
-            default:
-                priority.setTextColor(getColor(R.color.slate_800));
-        }
 
-        // Task status
-        status.setText(task.getStatus());
-        status.setTextColor(getColor(task.completed ? R.color.green_700 : R.color.slate_500));
-
-        // Completion checkbox
         checkbox.setChecked(task.completed);
         checkbox.setText(task.completed ? R.string.task_done : R.string.task_mark_done);
         checkbox.setContentDescription(checkbox.getText() + ": " + task.title);
 
-        // Completed task appearance
-        if (task.completed) {
-            title.setPaintFlags(title.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
-            title.setTextColor(getColor(R.color.slate_500));
-        }
-
-        // Tap card to edit
         card.setOnClickListener(v -> showTaskDialog(task));
 
-        // Update task completion
         checkbox.setOnCheckedChangeListener((button, checked) -> {
             checkbox.setEnabled(false);
             runDatabaseAction(() -> dbHelper.updateTaskCompleted(task.id, checked), success -> loadTasks());
@@ -626,6 +582,31 @@ public class TasksActivity extends BaseDrawerActivity {
                 }
             }, success -> {
                 if (success) {
+                    // Keep saved task visible when its deadline or status changes
+                    Task saved = new Task();
+                    saved.date = selectedDate[0];
+                    saved.started = started;
+                    saved.completed = completed;
+                    saved.project = isProject;
+
+                    if (!matchesView(saved, LocalDate.now())) {
+                        if (completed) {
+                            selectedFilter = COMPLETED;
+                        } else if (saved.date.isBefore(LocalDate.now())) {
+                            selectedFilter = OVERDUE;
+                        } else {
+                            selectedFilter = saved.date.equals(LocalDate.now()) ? TODAY : UPCOMING;
+                        }
+                    }
+
+                    if (selectedPriority != taskPriority) {
+                        selectedPriority = -1;
+                    }
+
+                    editSearch.setText("");
+                    updateTabs();
+                    scroll.scrollTo(0, 0);
+
                     showMessage(editing ? "Task updated" : "Task added");
                     dialog.dismiss();
                 } else {
@@ -634,6 +615,7 @@ public class TasksActivity extends BaseDrawerActivity {
                         dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setEnabled(true);
                     }
                 }
+
                 loadTasks();
             });
         });
@@ -646,7 +628,7 @@ public class TasksActivity extends BaseDrawerActivity {
         }
     }
 
-    // Confirm deletion
+    // Confirm task deletion
     private void confirmDelete(Task task, AlertDialog editor) {
         new AlertDialog.Builder(this)
                 .setTitle("Delete task?")

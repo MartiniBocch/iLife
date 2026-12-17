@@ -13,9 +13,6 @@
     <string name="overview_tasks">Overview of your upcoming tasks and deadlines.</string>
     <!-- Task Manager -->
     <string name="tasks_title">Task Manager</string>
-    <string name="my_tasks">My Tasks</string>
-    <string name="add_task">+ Add Task</string>
-    <string name="search_tasks">Search tasks...</string>
     <string name="task_title">Task title</string>
     <string name="task_category">Category</string>
     <string name="task_priority">Priority</string>
@@ -24,7 +21,10 @@
     <string name="task_notes">Notes (optional)</string>
     <string name="task_project">This is a project</string>
     <string name="task_empty">No tasks found</string>
-    <string name="task_summary">%1$d of %2$d tasks completed</string>
+    <plurals name="task_summary">
+        <item quantity="one">%1$d of %2$d task completed</item>
+        <item quantity="other">%1$d of %2$d tasks completed</item>
+    </plurals>
 
     <string-array name="task_categories">
         <item>Personal</item>
@@ -46,16 +46,17 @@
     </string-array>
 
     <string-array name="task_filters">
-        <item>All</item>
-        <item>Projects</item>
-        <item>To Do</item>
-        <item>In Progress</item>
+        <item>Today</item>
+        <item>Upcoming</item>
         <item>Completed</item>
+        <item>All</item>
+        <item>Overdue</item>
+        <item>Projects</item>
+        <item>In Progress</item>
     </string-array>
 
     <string name="task_deadline">Deadline</string>
     <string name="task_mark_done">Mark as done</string>
     <string name="task_done">Done</string>
-    <string name="task_filter_priority">Filter by priority</string>
     <string name="task_priority_all">All priorities</string>
 </resources>
