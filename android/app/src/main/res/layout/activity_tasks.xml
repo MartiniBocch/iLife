@@ -5,72 +5,70 @@
     android:id="@+id/drawer_layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/white">
+    android:fitsSystemWindows="true"
+    android:background="@color/slate_50">
 
     <LinearLayout
-        android:id="@+id/taskPage"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <!-- Task Manager toolbar -->
-        <androidx.appcompat.widget.Toolbar
-            android:id="@+id/toolbar"
+        <!-- Navigation toolbar -->
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="76dp"
-            android:paddingHorizontal="16dp"
-            app:buttonGravity="center_vertical"
-            app:contentInsetStartWithNavigation="0dp">
+            android:layout_height="?attr/actionBarSize"
+            android:background="@color/slate_900">
+
+            <androidx.appcompat.widget.Toolbar
+                android:id="@+id/toolbar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:fontFamily="sans-serif-medium"
+                android:layout_marginHorizontal="56dp"
                 android:text="@string/tasks_title"
-                android:textColor="@color/slate_900"
-                android:textSize="22sp"
-                android:textStyle="bold" />
+                android:textColor="@color/white"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:maxLines="1"
+                android:ellipsize="end" />
 
-        </androidx.appcompat.widget.Toolbar>
+        </FrameLayout>
 
-        <!-- Scrollable task content -->
+        <!-- Scrollable page -->
         <ScrollView
-            android:id="@+id/taskScroll"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:clipToPadding="false"
+            android:fillViewport="true"
             android:scrollbars="none">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:clipChildren="false"
-                android:clipToPadding="false"
                 android:orientation="vertical"
-                android:paddingHorizontal="26dp"
-                android:paddingTop="10dp"
-                android:paddingBottom="16dp">
+                android:padding="20dp"
+                android:focusableInTouchMode="true">
 
                 <!-- Search bar -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:cardBackgroundColor="@android:color/white"
-                    app:cardCornerRadius="17dp"
-                    app:cardElevation="2dp"
-                    app:strokeColor="@color/slate_50"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="1dp"
+                    app:strokeColor="@color/slate_200"
                     app:strokeWidth="1dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
                         android:orientation="horizontal"
-                        android:paddingStart="20dp"
-                        android:paddingEnd="8dp">
+                        android:gravity="center_vertical">
 
                         <EditText
                             android:id="@+id/editTaskSearch"
@@ -78,98 +76,104 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:minHeight="52dp"
-                            android:background="@null"
-                            android:drawableStart="@drawable/tm_search"
-                            android:drawablePadding="12dp"
-                            android:hint="@string/tm_search"
-                            android:imeOptions="actionSearch"
                             android:importantForAutofill="no"
+                            android:background="@null"
+                            android:drawableStart="@android:drawable/ic_menu_search"
+                            android:drawableTint="@color/slate_500"
+                            android:drawablePadding="10dp"
+                            android:paddingHorizontal="12dp"
+                            android:hint="@string/search_tasks"
                             android:inputType="text"
+                            android:imeOptions="actionDone"
                             android:maxLines="1"
                             android:textColor="@color/slate_900"
                             android:textColorHint="@color/slate_500"
-                            android:textSize="15sp" />
+                            android:textSize="14sp" />
 
                         <ImageButton
                             android:id="@+id/btnPriorityFilter"
                             android:layout_width="48dp"
                             android:layout_height="48dp"
                             android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@string/tm_filters"
-                            android:src="@drawable/tm_filter" />
+                            android:contentDescription="@string/task_filter_priority"
+                            android:padding="12dp"
+                            android:src="@android:drawable/ic_menu_sort_by_size"
+                            app:tint="@color/slate_500" />
 
                     </LinearLayout>
 
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Today, Upcoming and Completed tabs -->
-                <LinearLayout
-                    android:id="@+id/filterContainer"
+                <!-- Horizontal filter tabs -->
+                <HorizontalScrollView
+                    android:id="@+id/filterScroll"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="4dp" />
+                    android:layout_marginTop="12dp"
+                    android:scrollbars="none">
 
-                <!-- Additional selected filters -->
+                    <LinearLayout
+                        android:id="@+id/filterContainer"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical" />
+
+                </HorizontalScrollView>
+
+                <!-- Completion summary -->
                 <TextView
-                    android:id="@+id/activeTaskFilter"
-                    android:layout_width="wrap_content"
+                    android:id="@+id/txtTaskSummary"
+                    style="@style/ILifeBody"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
-                    android:gravity="center"
-                    android:minHeight="44dp"
-                    android:textColor="@color/slate_500"
-                    android:textSize="14sp"
-                    android:visibility="gone" />
+                    android:layout_marginTop="16dp" />
 
-                <!-- Add Task button -->
+                <ProgressBar
+                    android:id="@+id/taskProgress"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="10dp"
+                    android:layout_marginTop="6dp"
+                    android:max="100"
+                    android:progress="0"
+                    android:progressTint="@color/sky_400"
+                    android:progressBackgroundTint="@color/slate_200" />
+
+                <!-- Add task button -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnAddTask"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="19dp"
-                    android:layout_marginBottom="15dp"
-                    android:elevation="0dp"
-                    android:fontFamily="sans-serif"
-                    android:insetTop="3dp"
-                    android:insetBottom="3dp"
+                    android:layout_marginTop="16dp"
                     android:minHeight="48dp"
-                    android:paddingHorizontal="20dp"
-                    android:stateListAnimator="@null"
-                    android:text="@string/tm_add_label"
+                    android:paddingHorizontal="24dp"
+                    android:text="@string/add_task"
                     android:textAllCaps="false"
-                    android:textColor="@color/slate_800"
-                    android:textSize="15sp"
-                    app:backgroundTint="@color/slate_200"
-                    app:cornerRadius="13dp"
-                    app:icon="@drawable/tm_add"
-                    app:iconGravity="textStart"
-                    app:iconPadding="5dp"
-                    app:iconTint="@color/slate_800" />
+                    android:textColor="@color/slate_900"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/sky_400"
+                    app:cornerRadius="12dp" />
 
-                <!-- Empty task message -->
-                <TextView
-                    android:id="@+id/txtEmptyTasks"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:paddingVertical="24dp"
-                    android:text="@string/task_empty"
-                    android:textColor="@color/slate_500"
-                    android:textSize="15sp"
-                    android:visibility="gone" />
-
-                <!-- Dynamically generated task cards -->
+                <!-- Java generates task rows here -->
                 <LinearLayout
                     android:id="@+id/taskGrid"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:clipChildren="false"
-                    android:clipToPadding="false"
                     android:orientation="vertical" />
+
+                <!-- Empty state -->
+                <TextView
+                    android:id="@+id/txtEmptyTasks"
+                    style="@style/ILifeBody"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="36dp"
+                    android:gravity="center"
+                    android:text="@string/task_empty"
+                    android:visibility="gone" />
 
             </LinearLayout>
 
