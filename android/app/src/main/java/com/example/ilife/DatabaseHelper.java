@@ -8,7 +8,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "iLife.db";
-    private static final int DATABASE_VERSION = 2;
+    private static final int DATABASE_VERSION = 3;
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -51,10 +51,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         String today = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault())
                 .format(new java.util.Date());
 
-        // Sample Tasks for today
-        insertTaskRaw(db, "Complete ITS62204 Android Wireframes", today, 1);
-        insertTaskRaw(db, "Review SQLite CRUD implementation", today, 0);
-
         // Sample Health Log
         ContentValues health = new ContentValues();
         health.put("log_date", today);
@@ -73,15 +69,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         work.put("notes", "Cafe shift");
         //to-do function to make the work log insert more readable and consistent with other inserts
         db.insert("work_logs", null, work);
-
-    }
-
-    private void insertTaskRaw(SQLiteDatabase db, String title, String dueDate, int completed) {
-        ContentValues cv = new ContentValues();
-        cv.put("title", title);
-        cv.put("due_date", dueDate);
-        cv.put("completed", completed);
-        db.insert("tasks", null, cv);
     }
 
     private void insertFinanceRaw(SQLiteDatabase db, String title, String type, String category, double amount, String date) {
@@ -99,6 +86,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         if (oldVersion < 2) {
             addTaskColumns(db);
         }
+        onCreate(db);
     }
 
     // Dashboard Query 1: Returns [completedCount, totalTodayCount]
@@ -210,7 +198,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         getWritableDatabase().delete("work_logs", "id = ?", new String[]{String.valueOf(id)});
     }
 
-    // @hayley Additional task columns
+ // @hayley Additional task columns
     private void addTaskColumns(SQLiteDatabase db) {
         db.execSQL("ALTER TABLE tasks ADD COLUMN category TEXT NOT NULL DEFAULT 'Personal'");
         db.execSQL("ALTER TABLE tasks ADD COLUMN priority INTEGER NOT NULL DEFAULT 1");
@@ -230,6 +218,41 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         "due_date ASC, priority DESC, id DESC";
         return getReadableDatabase().rawQuery(sql, new String[]{today});
     }
+    // --- Calendar & Dashboard Task Helpers ---
+
+     public java.util.List<CalendarActivity.CalendarTaskItem> getAllCalendarTasks() {
+         java.util.List<CalendarActivity.CalendarTaskItem> list = new java.util.ArrayList<>();
+         SQLiteDatabase db = this.getReadableDatabase();
+         Cursor cursor = db.rawQuery(
+                 "SELECT id, title, due_date, completed FROM tasks ORDER BY due_date ASC, id ASC",
+                 null
+         );
+         while (cursor.moveToNext()) {
+             long id = cursor.getLong(0);
+             String title = cursor.getString(1);
+             String dueDate = cursor.getString(2);
+             boolean completed = cursor.getInt(3) == 1;
+             list.add(new CalendarActivity.CalendarTaskItem(id, title, dueDate, "Task", completed));
+         }
+         cursor.close();
+         return list;
+    }
+
+    public java.util.List<CalendarActivity.CalendarProjectItem> getAllCalendarProjects() {
+        return new java.util.ArrayList<>();
+    }
+
+     public boolean updateTaskCompleted(long taskId, boolean completed) {
+         ContentValues cv = new ContentValues();
+         cv.put("completed", completed ? 1 : 0);
+         int rows = getWritableDatabase().update(
+                 "tasks",
+                 cv,
+                 "id = ?",
+                 new String[]{String.valueOf(taskId)}
+         );
+         return rows > 0;
+     }
 
     // Prepare task data
     private ContentValues taskValues(String title, String date, String category,
@@ -265,12 +288,12 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     // Update checkbox completion
-    public boolean updateTaskCompleted(long id, boolean completed) {
-        ContentValues cv = new ContentValues();
-        cv.put("completed", completed ? 1 : 0);
-
-        return getWritableDatabase().update("tasks", cv, "id = ?", new String[]{String.valueOf(id)}) == 1;
-    }
+//    public boolean updateTaskCompleted(long id, boolean completed) {
+//        ContentValues cv = new ContentValues();
+//        cv.put("completed", completed ? 1 : 0);
+//
+//        return getWritableDatabase().update("tasks", cv, "id = ?", new String[]{String.valueOf(id)}) == 1;
+//    }
 
     // Delete task
     public boolean deleteTask(long id) {
